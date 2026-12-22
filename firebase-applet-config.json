@@ -3,9 +3,10 @@
   "appId": "1:1035588458302:web:326a4dd3f820aa32a67e6f",
   "apiKey": "AIzaSyB6JgEifXCm_LxZmIUYAsSkfBEGNRxy0Lk",
   "authDomain": "cucuber-f62d0.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-cucuberapexcrick-a3f87964-cf2e-4671-bb2d-433f6cb12206",
   "storageBucket": "cucuber-f62d0.firebasestorage.app",
   "messagingSenderId": "1035588458302",
   "measurementId": "G-99HJ3Z8W51",
-  "oAuthClientId": "1035588458302-REPLACE_WITH_YOUR_WEB_CLIENT_ID.apps.googleusercontent.com",
+  "oAuthClientId": "1035588458302-63s84k4u9dtuh3n3m2t55b9qk7mne7bp.apps.googleusercontent.com",
   "recaptchaSiteKey": ""
 }

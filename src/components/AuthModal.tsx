@@ -28,6 +28,8 @@ import {
   resendVerificationEmail,
   checkEmailVerified,
 } from '../services/authService';
+import { ensureUserProfileExists } from '../services/userService';
+import cucuberLogo from '../assets/images/cucuber_logo.jpg';
 
 interface AuthModalProps {
   screen: AuthScreenType;
@@ -56,13 +58,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [verifying, setVerifying] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authSuccess, setAuthSuccess] = useState<string | null>(null);
+  const [profileWarning, setProfileWarning] = useState<string | null>(null);
   const [simulatedDebugError, setSimulatedDebugError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Clear notifications and inputs on screen change
+    // Clear transient messages on screen change (keep profileWarning if forwarded to otp)
     setAuthError(null);
     setAuthSuccess(null);
     setSimulatedDebugError(null);
+    if (screen !== 'otp') {
+      setProfileWarning(null);
+    }
   }, [screen]);
 
   if (screen === 'none') return null;
@@ -121,7 +127,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     setLoading(true);
     try {
-      await signInWithEmail(email.trim(), password);
+      const { firebaseUser, profileWarning: warning } = await signInWithEmail(email.trim(), password);
+
+      if (!firebaseUser.emailVerified) {
+        setProfileWarning(warning || null);
+        setAuthSuccess('Signed in! Please verify your email address to continue.');
+        setTimeout(() => {
+          setAuthSuccess(null);
+          onNavigate('otp');
+        }, 900);
+        return;
+      }
+
+      if (warning) {
+        setProfileWarning(warning);
+        setAuthError(`Signed in, but your profile could not be loaded yet: ${warning}`);
+        return;
+      }
+
       setAuthSuccess('Signed in successfully! Loading profile...');
       setTimeout(() => {
         setAuthSuccess(null);
@@ -163,7 +186,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     setLoading(true);
     try {
-      await signUpWithEmail(fullName.trim(), email.trim(), password);
+      const { profileWarning: warning } = await signUpWithEmail(fullName.trim(), email.trim(), password);
+      setProfileWarning(warning || null);
       setAuthSuccess('Account created! A verification email has been sent.');
       setTimeout(() => {
         setAuthSuccess(null);
@@ -191,6 +215,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       const isVerified = await checkEmailVerified(currentUser);
       if (isVerified) {
+        try {
+          await ensureUserProfileExists({
+            uid: currentUser.uid,
+            displayName: currentUser.displayName,
+            email: currentUser.email,
+            photoURL: currentUser.photoURL,
+            providerId: 'password',
+          });
+          setProfileWarning(null);
+        } catch (profileErr: any) {
+          setProfileWarning(profileErr.message || 'Unable to initialize your profile right now.');
+          setAuthError(
+            `Email verified, but your profile could not be initialized yet: ${
+              profileErr.message || 'Please check your connection and try again.'
+            }`
+          );
+          return;
+        }
+
         setAuthSuccess('Email verified successfully! Welcome to Cucuber Apex Cricket.');
         setTimeout(() => {
           setAuthSuccess(null);
@@ -201,7 +244,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         setAuthError('Email is not verified yet. Please check your inbox or click "Resend Email".');
       }
     } catch (err: any) {
-      setAuthError('Unable to check verification status. Please try again.');
+      setAuthError(err?.message || 'Unable to check verification status. Please try again.');
     } finally {
       setVerifying(false);
     }
@@ -266,7 +309,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       >
         {/* Top Header Bar */}
         <div className="p-4 flex items-center justify-between border-b border-slate-800/60">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
+            <img
+              src={cucuberLogo}
+              alt="CUCUBER"
+              className="w-7 h-7 object-contain shrink-0 rounded-md"
+            />
             <span className="font-mono font-black text-cyan-400 text-sm tracking-wider">CUCUBER AUTH</span>
           </div>
           <button
@@ -287,6 +335,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           )}
 
+          {profileWarning && !authError && !simulatedDebugError && (
+            <div className="mb-4 p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs font-semibold flex items-center gap-2 animate-fadeIn">
+              <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>{profileWarning}</span>
+            </div>
+          )}
+
           {authSuccess && (
             <div className="mb-4 p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center gap-2 animate-fadeIn">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -297,7 +352,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {/* SCREEN 1: SIGN IN */}
           {screen === 'signin' && (
             <div className="space-y-5 animate-fadeIn">
-              <div className="text-center space-y-1">
+              <div className="text-center space-y-1.5">
+                <img
+                  src={cucuberLogo}
+                  alt="CUCUBER"
+                  className="w-12 h-12 object-contain mx-auto rounded-xl"
+                />
                 <h2 className="text-xl font-extrabold">Welcome back</h2>
                 <p className="text-xs text-slate-400">Sign in to sync your match alerts, settings, and profile</p>
               </div>
@@ -427,7 +487,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {/* SCREEN 2: CREATE ACCOUNT (SIGN UP) */}
           {screen === 'signup' && (
             <div className="space-y-5 animate-fadeIn">
-              <div className="text-center space-y-1">
+              <div className="text-center space-y-1.5">
+                <img
+                  src={cucuberLogo}
+                  alt="CUCUBER"
+                  className="w-12 h-12 object-contain mx-auto rounded-xl"
+                />
                 <h2 className="text-xl font-extrabold">Create your account</h2>
                 <p className="text-xs text-slate-400">Join Cucuber for live cricket tracking and custom alerts</p>
               </div>

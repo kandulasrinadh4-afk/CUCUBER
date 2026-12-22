@@ -1,1 +1,460 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Barlow Condensed", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ============================================================================
+ * CUCUBER — Lightweight Cricket Animation Engine (compositor-only)
+ * Uses transform & opacity exclusively; respects prefers-reduced-motion.
+ * ============================================================================ */
+
+.cricket-tap {
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+.cricket-tap:active {
+  transform: scale(0.965);
+}
+
+@keyframes cricket-view-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cricket-view-enter {
+  animation: cricket-view-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes cricket-nav-indicator {
+  0% {
+    opacity: 0.4;
+    transform: scaleX(0.35);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.cricket-nav-indicator {
+  transform-origin: center;
+  animation: cricket-nav-indicator 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes cricket-nav-pop {
+  0% {
+    transform: scale(0.9);
+  }
+  65% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.cricket-nav-pop {
+  animation: cricket-nav-pop 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes cricket-ball-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(420deg);
+  }
+}
+
+.cricket-ball-spin {
+  animation: cricket-ball-spin 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cricket-ball-fly-fav {
+  0% {
+    opacity: 0;
+    transform: translate3d(-14px, 14px, 0) scale(0.7);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(-4px, -6px, 0) scale(1);
+  }
+  58% {
+    opacity: 1;
+    transform: translate3d(16px, -22px, 0) scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(34px, -8px, 0) scale(0.5);
+  }
+}
+
+.cricket-ball-fly-fav {
+  animation: cricket-ball-fly-fav 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cricket-confirm-ring {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+.cricket-confirm-ring {
+  animation: cricket-confirm-ring 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes cricket-confirm-badge {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) translateY(4px);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.06) translateY(-2px);
+  }
+  72% {
+    opacity: 1;
+    transform: scale(1) translateY(-2px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9) translateY(-6px);
+  }
+}
+
+.cricket-confirm-badge {
+  animation: cricket-confirm-badge 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes cricket-bat-swing {
+  0% {
+    opacity: 0;
+    transform: rotate(-56deg) translate3d(-6px, -4px, 0);
+  }
+  22% {
+    opacity: 1;
+    transform: rotate(-42deg) translate3d(-2px, -1px, 0);
+  }
+  58% {
+    opacity: 1;
+    transform: rotate(36deg) translate3d(4px, 2px, 0);
+  }
+  82% {
+    opacity: 0.9;
+    transform: rotate(24deg) translate3d(2px, 1px, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(28deg) translate3d(4px, 2px, 0);
+  }
+}
+
+.cricket-bat-swing {
+  transform-origin: 24px 12px;
+  animation: cricket-bat-swing 640ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cricket-bat-trail {
+  0% {
+    opacity: 0;
+    transform: scale(0.75) rotate(-18deg);
+  }
+  40% {
+    opacity: 0.55;
+    transform: scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08) rotate(12deg);
+  }
+}
+
+.cricket-bat-trail {
+  transform-origin: 24px 12px;
+  animation: cricket-bat-trail 580ms ease-out forwards;
+}
+
+@keyframes cricket-stump-recoil-left {
+  0%, 16% {
+    transform: rotate(0deg);
+  }
+  38% {
+    transform: rotate(-11deg);
+  }
+  65% {
+    transform: rotate(-5deg);
+  }
+  100% {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes cricket-stump-recoil-mid {
+  0%, 16% {
+    transform: rotate(0deg) translateY(0);
+  }
+  38% {
+    transform: rotate(6deg) translateY(-1px);
+  }
+  70% {
+    transform: rotate(2deg) translateY(0);
+  }
+  100% {
+    transform: rotate(4deg) translateY(0);
+  }
+}
+
+@keyframes cricket-stump-recoil-right {
+  0%, 16% {
+    transform: rotate(0deg);
+  }
+  38% {
+    transform: rotate(9deg);
+  }
+  65% {
+    transform: rotate(4deg);
+  }
+  100% {
+    transform: rotate(6deg);
+  }
+}
+
+.cricket-stump-left {
+  transform-origin: 24px 62px;
+  animation: cricket-stump-recoil-left 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.cricket-stump-mid {
+  transform-origin: 36px 62px;
+  animation: cricket-stump-recoil-mid 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.cricket-stump-right {
+  transform-origin: 48px 62px;
+  animation: cricket-stump-recoil-right 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cricket-bail-left {
+  0%, 14% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  46% {
+    opacity: 1;
+    transform: translate3d(-18px, -22px, 0) rotate(-145deg);
+  }
+  82% {
+    opacity: 0.9;
+    transform: translate3d(-30px, -6px, 0) rotate(-250deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-36px, 14px, 0) rotate(-310deg);
+  }
+}
+
+@keyframes cricket-bail-right {
+  0%, 14% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  46% {
+    opacity: 1;
+    transform: translate3d(20px, -25px, 0) rotate(160deg);
+  }
+  82% {
+    opacity: 0.9;
+    transform: translate3d(34px, -8px, 0) rotate(280deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(42px, 12px, 0) rotate(350deg);
+  }
+}
+
+.cricket-bail-left {
+  transform-origin: 30px 18px;
+  animation: cricket-bail-left 1150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.cricket-bail-right {
+  transform-origin: 42px 18px;
+  animation: cricket-bail-right 1150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cricket-boundary-sweep {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  30% {
+    opacity: 0.95;
+    transform: scaleX(1);
+  }
+  78% {
+    opacity: 0.7;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+.cricket-boundary-sweep {
+  transform-origin: left center;
+  animation: cricket-boundary-sweep 1150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes cricket-boundary-ball {
+  0% {
+    opacity: 0;
+    transform: translate3d(-26px, 0, 0) scale(0.85);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(-16px, 0, 0) scale(1);
+  }
+  75% {
+    opacity: 1;
+    transform: translate3d(20px, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(30px, 0, 0) scale(0.82);
+  }
+}
+
+.cricket-boundary-ball {
+  animation: cricket-boundary-ball 980ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cricket-six-arc {
+  0% {
+    opacity: 0;
+    transform: translate3d(-52px, 20px, 0) scale(0.65);
+  }
+  16% {
+    opacity: 1;
+    transform: translate3d(-24px, -10px, 0) scale(0.95);
+  }
+  52% {
+    opacity: 1;
+    transform: translate3d(18px, -42px, 0) scale(1.12);
+  }
+  84% {
+    opacity: 0.9;
+    transform: translate3d(58px, -14px, 0) scale(0.86);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(76px, 8px, 0) scale(0.55);
+  }
+}
+
+.cricket-six-arc {
+  animation: cricket-six-arc 1220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cricket-celebration-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.94);
+  }
+  14% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1.01);
+  }
+  80% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.97);
+  }
+}
+
+.cricket-celebration-pop {
+  animation: cricket-celebration-pop 1850ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.cricket-celebration-pop-six {
+  animation: cricket-celebration-pop 2200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cricket-tap:active {
+    transform: none;
+  }
+
+  .cricket-ball-fly-fav,
+  .cricket-confirm-ring {
+    animation: none !important;
+    opacity: 0 !important;
+    display: none !important;
+  }
+
+  .cricket-view-enter,
+  .cricket-nav-indicator,
+  .cricket-nav-pop,
+  .cricket-ball-spin,
+  .cricket-bat-swing,
+  .cricket-bat-trail,
+  .cricket-stump-left,
+  .cricket-stump-mid,
+  .cricket-stump-right,
+  .cricket-bail-left,
+  .cricket-bail-right,
+  .cricket-boundary-sweep,
+  .cricket-boundary-ball,
+  .cricket-six-arc {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .cricket-confirm-badge,
+  .cricket-celebration-pop,
+  .cricket-celebration-pop-six {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+

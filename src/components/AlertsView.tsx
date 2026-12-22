@@ -192,7 +192,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ user, setUser }) => {
     <div className="space-y-6 pb-24 max-w-4xl mx-auto">
       {/* Alert Sound Test Flash Notification */}
       {activePreview && (
-        <div className="fixed top-20 right-4 z-50 p-4 rounded-2xl bg-cyan-500 text-slate-950 font-bold text-xs shadow-2xl flex items-center gap-3 border border-cyan-300 animate-bounce max-w-md">
+        <div className="fixed top-20 left-4 right-4 sm:left-auto z-50 p-4 rounded-2xl bg-cyan-500 text-slate-950 font-bold text-xs shadow-2xl flex items-center gap-3 border border-cyan-300 animate-bounce max-w-md">
           <Volume2 className="w-5 h-5 shrink-0 animate-pulse" />
           <div>
             <p className="font-extrabold text-sm">ALERT SOUND TEST</p>
@@ -256,7 +256,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ user, setUser }) => {
             : 'bg-amber-50/90 border-amber-300 shadow-xs'
         }`}
       >
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-2xl bg-amber-500/20 text-amber-600 border border-amber-500/30">
               <ShieldAlert className="w-5 h-5" />
@@ -301,7 +301,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ user, setUser }) => {
           2. Delivery Channels & Preferences
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className={`p-3.5 rounded-2xl border flex items-center justify-between ${isDark ? 'bg-slate-800/40 border-slate-700/50' : 'bg-slate-50 border-slate-200'}`}>
+          <div className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${isDark ? 'bg-slate-800/40 border-slate-700/50' : 'bg-slate-50 border-slate-200'}`}>
             <div className="flex items-center gap-2">
               <Smartphone className={`w-4 h-4 ${isDark ? 'text-cyan-400' : 'text-cyan-700'}`} />
               <span className="font-bold text-xs">Push Notifications</span>
@@ -313,7 +313,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ user, setUser }) => {
             />
           </div>
 
-          <div className={`p-3.5 rounded-2xl border flex items-center justify-between ${isDark ? 'bg-slate-800/40 border-slate-700/50' : 'bg-slate-50 border-slate-200'}`}>
+          <div className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${isDark ? 'bg-slate-800/40 border-slate-700/50' : 'bg-slate-50 border-slate-200'}`}>
             <div className="flex items-center gap-2">
               <Volume2 className={`w-4 h-4 ${isDark ? 'text-cyan-400' : 'text-cyan-700'}`} />
               <span className="font-bold text-xs">Audio Sirens / Chimes</span>
@@ -325,7 +325,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ user, setUser }) => {
             />
           </div>
 
-          <div className={`p-3.5 rounded-2xl border flex items-center justify-between ${isDark ? 'bg-slate-800/40 border-slate-700/50' : 'bg-slate-50 border-slate-200'}`}>
+          <div className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${isDark ? 'bg-slate-800/40 border-slate-700/50' : 'bg-slate-50 border-slate-200'}`}>
             <div className="flex items-center gap-2">
               <Vibrate className={`w-4 h-4 ${isDark ? 'text-cyan-400' : 'text-cyan-700'}`} />
               <span className="font-bold text-xs">Device Haptics</span>
@@ -368,7 +368,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ user, setUser }) => {
             <div
               key={item.key}
               onClick={() => toggleEvent(item.key as any)}
-              className={`p-3 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
+              className={`p-3 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition-all ${
                 isDark
                   ? 'bg-slate-800/40 border-slate-700/50 hover:border-cyan-500/40'
                   : 'bg-slate-50 border-slate-200 hover:border-cyan-500/50 shadow-2xs'
@@ -418,7 +418,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ user, setUser }) => {
             <div
               key={item.key}
               onClick={() => toggleEvent(item.key as any)}
-              className={`p-3 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
+              className={`p-3 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition-all ${
                 isDark
                   ? 'bg-slate-800/40 border-slate-700/50 hover:border-cyan-500/40'
                   : 'bg-slate-50 border-slate-200 hover:border-cyan-500/50 shadow-2xs'

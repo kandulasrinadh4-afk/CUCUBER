@@ -1,4 +1,5 @@
 import { MatchData, NewsArticle, UserProfile } from '../types';
+import defaultAvatarImg from '../assets/images/avatar_cricket_fan_1797225722777.jpg';
 
 export const MOCK_MATCHES: MatchData[] = [];
 
@@ -7,7 +8,7 @@ export const MOCK_NEWS: NewsArticle[] = [];
 export const DEFAULT_USER: UserProfile = {
   name: 'Cricket Fan',
   email: 'user@example.com',
-  avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+  avatar: defaultAvatarImg,
   favoriteTeams: [],
   favoritePlayers: [],
   theme: 'dark',

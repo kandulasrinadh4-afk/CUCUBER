@@ -90,7 +90,7 @@ export const MasterclassHome: React.FC<MasterclassHomeProps> = ({
           >
             {/* Top Badge & Icon */}
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-3xl flex items-center justify-center shadow-lg shadow-cyan-500/10 group-hover:scale-110 transition-transform">
                   🏏
                 </div>
@@ -144,7 +144,7 @@ export const MasterclassHome: React.FC<MasterclassHomeProps> = ({
           >
             {/* Top Badge & Icon */}
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="w-14 h-14 rounded-2xl bg-teal-500/15 border border-teal-500/30 text-3xl flex items-center justify-center shadow-lg shadow-teal-500/10 group-hover:scale-110 transition-transform">
                   🎯
                 </div>
@@ -209,7 +209,7 @@ export const MasterclassHome: React.FC<MasterclassHomeProps> = ({
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
+              <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 text-center">
                 {totalCompleted} / {TOTAL_MASTERCLASS_LESSONS} Total Completed ({overallPercent}%)
               </span>
             </div>

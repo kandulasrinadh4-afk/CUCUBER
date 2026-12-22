@@ -29,6 +29,7 @@ import { logOutUser } from '../services/authService';
 import { updateUserPreferences } from '../services/userService';
 import { fetchApiStatus, ApiConnectionStatus } from '../services/cricketDataService';
 import { UserProfile, AuthScreenType } from '../types';
+import { CricketInteractionFeedback, CRICKET_TAP_CLASS } from './animations';
 
 interface ProfileViewProps {
   user: UserProfile;
@@ -53,6 +54,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [selectedLanguage, setSelectedLanguage] = useState('English (US)');
   const [apiStatus, setApiStatus] = useState<ApiConnectionStatus | null>(null);
   const [loadingApiStatus, setLoadingApiStatus] = useState(false);
+  const [followFeedback, setFollowFeedback] = useState<{ id: string; key: number } | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -108,6 +110,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   };
 
   const toggleTeam = async (team: string) => {
+    const isAdding = !user.favoriteTeams.includes(team);
     const updatedTeams = user.favoriteTeams.includes(team)
       ? user.favoriteTeams.filter((t) => t !== team)
       : [...user.favoriteTeams, team];
@@ -116,6 +119,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       ...prev,
       favoriteTeams: updatedTeams,
     }));
+
+    if (isAdding) {
+      setFollowFeedback((prev) => ({ id: `team:${team}`, key: (prev?.key ?? 0) + 1 }));
+    }
 
     if (currentUser?.uid) {
       try {
@@ -127,6 +134,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   };
 
   const togglePlayer = async (player: string) => {
+    const isAdding = !user.favoritePlayers.includes(player);
     const updatedPlayers = user.favoritePlayers.includes(player)
       ? user.favoritePlayers.filter((p) => p !== player)
       : [...user.favoritePlayers, player];
@@ -135,6 +143,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       ...prev,
       favoritePlayers: updatedPlayers,
     }));
+
+    if (isAdding) {
+      setFollowFeedback((prev) => ({ id: `player:${player}`, key: (prev?.key ?? 0) + 1 }));
+    }
 
     if (currentUser?.uid) {
       try {
@@ -166,7 +178,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           className="w-20 h-20 rounded-full object-cover border-2 border-cyan-400 p-0.5 shadow-lg shadow-cyan-500/20"
         />
         <div className="text-center sm:text-left space-y-1">
-          <div className="flex items-center justify-center sm:justify-start gap-2">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
             <h1 className="text-2xl font-extrabold">{user.name || 'Cricket Fan'}</h1>
             {currentUser ? (
               currentUser.emailVerified ? (
@@ -209,7 +221,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           isDark ? 'bg-[#091b2e] border-slate-800' : 'bg-white border-slate-200 shadow-xs'
         }`}
       >
-        <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-slate-800/60' : 'border-slate-200'}`}>
+        <div className={`flex flex-wrap items-center justify-between gap-2 border-b pb-3 ${isDark ? 'border-slate-800/60' : 'border-slate-200'}`}>
           <div className="flex items-center gap-2">
             <Heart className={`w-4 h-4 ${isDark ? 'text-cyan-400' : 'text-cyan-700'}`} />
             <h3 className={`text-xs font-mono font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-700 font-extrabold'}`}>
@@ -636,10 +648,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <button
                         key={t}
                         onClick={() => toggleTeam(t)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 ${
+                        className={`${CRICKET_TAP_CLASS} relative px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 ${
                           isFollowed ? 'bg-cyan-500 text-slate-950 border-cyan-400' : 'bg-slate-800 text-slate-300 border-slate-700'
                         }`}
                       >
+                        <CricketInteractionFeedback
+                          triggerKey={followFeedback?.id === `team:${t}` ? followFeedback.key : 0}
+                          label="Followed"
+                          tone="cyan"
+                          ballSize={15}
+                        />
                         {isFollowed ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
                         <span>{t}</span>
                       </button>
@@ -657,10 +675,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <button
                         key={p}
                         onClick={() => togglePlayer(p)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 ${
+                        className={`${CRICKET_TAP_CLASS} relative px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 ${
                           isFollowed ? 'bg-cyan-500 text-slate-950 border-cyan-400' : 'bg-slate-800 text-slate-300 border-slate-700'
                         }`}
                       >
+                        <CricketInteractionFeedback
+                          triggerKey={followFeedback?.id === `player:${p}` ? followFeedback.key : 0}
+                          label="Followed"
+                          tone="cyan"
+                          ballSize={15}
+                        />
                         {isFollowed ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
                         <span>{p}</span>
                       </button>
@@ -672,7 +696,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
             <button
               onClick={() => setShowAddFollowingModal(false)}
-              className="w-full py-3 bg-cyan-500 text-slate-950 font-bold text-xs rounded-2xl"
+              className={`${CRICKET_TAP_CLASS} w-full py-3 bg-cyan-500 text-slate-950 font-bold text-xs rounded-2xl`}
             >
               Done
             </button>

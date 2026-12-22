@@ -21,6 +21,11 @@ import { MatchData, UserProfile, InningsScorecard } from '../types';
 import { TeamLogo } from './TeamLogo';
 import { LiveMatchPulse } from './LiveMatchPulse';
 import {
+  MatchEventCelebration,
+  useCricketEventTrigger,
+  CRICKET_TAP_CLASS,
+} from './animations';
+import {
   fetchMatchById,
   fetchMatchScorecard,
   hasDetailedScorecard,
@@ -79,6 +84,8 @@ export const MatchCenterView: React.FC<MatchCenterViewProps> = ({
   const activeRequestIdRef = useRef<number>(0);
 
   const isDark = user.theme === 'dark';
+  const { activeEvent: cricketEvent, clearEvent: clearCricketEvent } =
+    useCricketEventTrigger(currentMatch);
 
   const loadDetails = async (forceRefresh: boolean = false) => {
     const targetMatchId = match.id;
@@ -353,6 +360,14 @@ export const MatchCenterView: React.FC<MatchCenterViewProps> = ({
 
   return (
     <div className="space-y-6 pb-24">
+      {/* Real Live Wicket / Four / Six Celebration Overlay */}
+      <MatchEventCelebration
+        event={cricketEvent}
+        isDark={isDark}
+        placement="viewport"
+        onComplete={clearCricketEvent}
+      />
+
       {/* Play Resumed Alert Toast Simulation */}
       {simulatedResumeAlert && (
         <div className="fixed top-20 right-4 z-50 p-4 rounded-2xl bg-emerald-500 text-slate-950 font-bold text-xs shadow-2xl flex items-center justify-between gap-3 border border-emerald-300 animate-bounce max-w-sm">
@@ -378,7 +393,7 @@ export const MatchCenterView: React.FC<MatchCenterViewProps> = ({
       <div className="flex items-center justify-between">
         <button
           onClick={onBack}
-          className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${
+          className={`${CRICKET_TAP_CLASS} flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border ${
             isDark ? 'bg-slate-800/80 border-slate-700 text-slate-200' : 'bg-white border-slate-200 text-slate-800'
           }`}
         >
@@ -391,7 +406,7 @@ export const MatchCenterView: React.FC<MatchCenterViewProps> = ({
             onClick={() => loadDetails(true)}
             disabled={isManualRefreshing || isLoadingDetails}
             title="Refresh live scorecard"
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${
+            className={`${CRICKET_TAP_CLASS} flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border ${
               isDark
                 ? 'bg-slate-800/80 border-slate-700 text-slate-300 hover:text-white'
                 : 'bg-white border-slate-200 text-slate-700 hover:text-slate-950 shadow-xs'
@@ -403,7 +418,7 @@ export const MatchCenterView: React.FC<MatchCenterViewProps> = ({
 
           <button
             onClick={() => onOpenCatchUp(currentMatch)}
-            className="px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-cyan-500/20"
+            className={`${CRICKET_TAP_CLASS} px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-cyan-500/20`}
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Match Brief</span>
@@ -411,7 +426,7 @@ export const MatchCenterView: React.FC<MatchCenterViewProps> = ({
           <button
             onClick={handleShareMatch}
             title={shareCopied ? 'Copied match summary' : 'Share match summary'}
-            className={`p-2 rounded-xl border transition-colors flex items-center gap-1 text-xs font-bold ${
+            className={`${CRICKET_TAP_CLASS} p-2 rounded-xl border flex items-center gap-1 text-xs font-bold ${
               shareCopied
                 ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-500'
                 : isDark
@@ -631,7 +646,7 @@ export const MatchCenterView: React.FC<MatchCenterViewProps> = ({
           <button
             key={t.id}
             onClick={() => setActiveTab(t.id)}
-            className={`flex-1 min-w-[90px] py-3 text-xs font-bold text-center border-b-2 transition-all cursor-pointer ${
+            className={`${CRICKET_TAP_CLASS} flex-1 min-w-[90px] py-3 text-xs font-bold text-center border-b-2 cursor-pointer ${
               activeTab === t.id
                 ? isDark ? 'border-cyan-400 text-cyan-400' : 'border-teal-700 text-teal-800 font-extrabold'
                 : isDark ? 'border-transparent text-slate-400 hover:text-slate-200' : 'border-transparent text-slate-700 hover:text-slate-950 font-bold'
@@ -1342,7 +1357,7 @@ export const MatchCenterView: React.FC<MatchCenterViewProps> = ({
         <div className="space-y-4 animate-fadeIn">
           {/* Commentary Controls */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
               {(
                 [
                   { id: 'all', label: 'All Balls' },
@@ -1354,7 +1369,7 @@ export const MatchCenterView: React.FC<MatchCenterViewProps> = ({
                 <button
                   key={f.id}
                   onClick={() => setCommentaryFilter(f.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all whitespace-nowrap shrink-0 ${
                   commentaryFilter === f.id
                       ? 'bg-cyan-500 text-slate-950 border-cyan-400'
                       : isDark

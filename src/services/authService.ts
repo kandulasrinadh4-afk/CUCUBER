@@ -14,7 +14,7 @@ import {
 } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
-import { ensureUserProfileExists, getUserProfile, createUserProfile } from './userService';
+import { ensureUserProfileExists, FirestoreProfileError } from './userService';
 import { FirestoreUserProfile } from '../types';
 
 /**
@@ -41,7 +41,7 @@ export function getReadableAuthError(error: any): string {
       return `The domain "${currentHost}" is not authorized for Google Sign-In in Firebase Console. Please add this domain under Authentication > Settings > Authorized domains in the Firebase Console.`;
     }
     case 'auth/operation-not-allowed':
-      return 'Google Sign-In is disabled in Firebase Console for project "cucuber-f62d0". Please enable Google under Authentication > Sign-in method in the Firebase Console.';
+      return 'This sign-in method is disabled in Firebase Console for project "cucuber-f62d0". Please enable it under Authentication > Sign-in method in the Firebase Console.';
     case 'auth/email-already-in-use':
       return 'An account with this email address already exists. Please sign in instead.';
     case 'auth/invalid-email':
@@ -60,6 +60,13 @@ export function getReadableAuthError(error: any): string {
       return 'Network error. Please check your internet connection and try again.';
     case 'auth/requires-recent-login':
       return 'Please sign out and sign in again before performing this action.';
+    case 'permission-denied':
+    case 'unavailable':
+    case 'deadline-exceeded':
+    case 'resource-exhausted':
+    case 'failed-precondition':
+    case 'unauthenticated':
+      return error.message || 'Unable to access your user profile right now. Please try again.';
     default:
       return error.message || 'Authentication failed. Please try again.';
   }
@@ -86,33 +93,26 @@ export async function signInWithGoogle(): Promise<{
     const userCredential = await signInWithPopup(auth, provider);
     const firebaseUser = userCredential.user;
 
-    // Check if Firestore document exists in users/{uid}
-    const existingProfile = await getUserProfile(firebaseUser.uid);
-    let profile: FirestoreUserProfile;
-    let isNewUser = false;
+    // Atomically read existing profile or create only if missing (never overwrites existing data)
+    const profile = await ensureUserProfileExists({
+      uid: firebaseUser.uid,
+      displayName: firebaseUser.displayName,
+      email: firebaseUser.email,
+      photoURL: firebaseUser.photoURL,
+      providerId: 'google',
+    });
 
-    if (!existingProfile) {
-      isNewUser = true;
-      profile = await createUserProfile({
-        uid: firebaseUser.uid,
-        displayName: firebaseUser.displayName,
-        email: firebaseUser.email,
-        photoURL: firebaseUser.photoURL,
-        providerId: 'google',
-      });
-    } else {
-      // Existing profile preserved completely.
-      // Non-destructively fill missing profile avatar if present from Google
-      if (!existingProfile.photoURL && firebaseUser.photoURL) {
-        try {
-          const userRef = doc(db, 'users', firebaseUser.uid);
-          await setDoc(userRef, { photoURL: firebaseUser.photoURL, updatedAt: serverTimestamp() }, { merge: true });
-          existingProfile.photoURL = firebaseUser.photoURL;
-        } catch (patchErr) {
-          console.warn('Could not update avatar in existing profile:', patchErr);
-        }
+    const isNewUser = !profile.onboardingCompleted;
+
+    // Non-destructively fill missing profile avatar if present from Google
+    if (!profile.photoURL && firebaseUser.photoURL) {
+      try {
+        const userRef = doc(db, 'users', firebaseUser.uid);
+        await setDoc(userRef, { photoURL: firebaseUser.photoURL, updatedAt: serverTimestamp() }, { merge: true });
+        profile.photoURL = firebaseUser.photoURL;
+      } catch (patchErr) {
+        console.warn('Could not update avatar in existing profile:', patchErr);
       }
-      profile = existingProfile;
     }
 
     return { firebaseUser, profile, isNewUser };
@@ -154,22 +154,14 @@ export async function checkRedirectAuthResult(): Promise<{
       return null;
     }
     const firebaseUser = userCredential.user;
-    const existingProfile = await getUserProfile(firebaseUser.uid);
-    let profile: FirestoreUserProfile;
-    let isNewUser = false;
-
-    if (!existingProfile) {
-      isNewUser = true;
-      profile = await createUserProfile({
-        uid: firebaseUser.uid,
-        displayName: firebaseUser.displayName,
-        email: firebaseUser.email,
-        photoURL: firebaseUser.photoURL,
-        providerId: 'google',
-      });
-    } else {
-      profile = existingProfile;
-    }
+    const profile = await ensureUserProfileExists({
+      uid: firebaseUser.uid,
+      displayName: firebaseUser.displayName,
+      email: firebaseUser.email,
+      photoURL: firebaseUser.photoURL,
+      providerId: 'google',
+    });
+    const isNewUser = !profile.onboardingCompleted;
 
     return { firebaseUser, profile, isNewUser };
   } catch (error: any) {
@@ -198,24 +190,38 @@ export async function signUpWithEmail(
   fullName: string,
   email: string,
   password: string
-): Promise<{ firebaseUser: FirebaseUser; profile: FirestoreUserProfile }> {
+): Promise<{
+  firebaseUser: FirebaseUser;
+  profile: FirestoreUserProfile | null;
+  profileWarning?: string;
+}> {
+  let firebaseUser: FirebaseUser;
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    const firebaseUser = userCredential.user;
+    firebaseUser = userCredential.user;
+  } catch (error) {
+    console.error('Sign up auth error:', error);
+    throw new Error(getReadableAuthError(error));
+  }
 
-    // Update display name in Firebase Auth
-    if (fullName) {
-      await updateProfile(firebaseUser, { displayName: fullName });
-    }
-
-    // Send email verification link
+  // Update display name in Firebase Auth (non-fatal if transiently unavailable)
+  if (fullName) {
     try {
-      await sendEmailVerification(firebaseUser);
-    } catch (verr) {
-      console.warn('Could not send verification email immediately:', verr);
+      await updateProfile(firebaseUser, { displayName: fullName });
+    } catch (profileErr) {
+      console.warn('Could not update Auth displayName immediately:', profileErr);
     }
+  }
 
-    // Create or ensure Firestore user profile
+  // Send email verification link
+  try {
+    await sendEmailVerification(firebaseUser);
+  } catch (verr) {
+    console.warn('Could not send verification email immediately:', verr);
+  }
+
+  // Create or ensure Firestore user profile (never overwrites existing data)
+  try {
     const profile = await ensureUserProfileExists({
       uid: firebaseUser.uid,
       displayName: fullName,
@@ -223,11 +229,12 @@ export async function signUpWithEmail(
       photoURL: firebaseUser.photoURL,
       providerId: 'password',
     });
-
     return { firebaseUser, profile };
   } catch (error) {
-    console.error('Sign up error:', error);
-    throw new Error(getReadableAuthError(error));
+    const profileWarning =
+      error instanceof FirestoreProfileError ? error.message : getReadableAuthError(error);
+    console.error('Sign up succeeded in Auth, but Firestore profile init failed:', error);
+    return { firebaseUser, profile: null, profileWarning };
   }
 }
 
@@ -237,12 +244,22 @@ export async function signUpWithEmail(
 export async function signInWithEmail(
   email: string,
   password: string
-): Promise<{ firebaseUser: FirebaseUser; profile: FirestoreUserProfile }> {
+): Promise<{
+  firebaseUser: FirebaseUser;
+  profile: FirestoreUserProfile | null;
+  profileWarning?: string;
+}> {
+  let firebaseUser: FirebaseUser;
   try {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
-    const firebaseUser = userCredential.user;
+    firebaseUser = userCredential.user;
+  } catch (error) {
+    console.error('Sign in auth error:', error);
+    throw new Error(getReadableAuthError(error));
+  }
 
-    // Ensure profile exists in Firestore and retrieve it
+  // Ensure profile exists in Firestore and retrieve it
+  try {
     const profile = await ensureUserProfileExists({
       uid: firebaseUser.uid,
       displayName: firebaseUser.displayName,
@@ -250,11 +267,12 @@ export async function signInWithEmail(
       photoURL: firebaseUser.photoURL,
       providerId: 'password',
     });
-
     return { firebaseUser, profile };
   } catch (error) {
-    console.error('Sign in error:', error);
-    throw new Error(getReadableAuthError(error));
+    const profileWarning =
+      error instanceof FirestoreProfileError ? error.message : getReadableAuthError(error);
+    console.error('Sign in succeeded in Auth, but Firestore profile load failed:', error);
+    return { firebaseUser, profile: null, profileWarning };
   }
 }
 

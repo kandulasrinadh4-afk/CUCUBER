@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from './lib/firebase';
+import { auth, authFetch } from './lib/firebase';
 import { getUserProfile, ensureUserProfileExists, subscribeToUserProfile } from './services/userService';
 import { Navbar } from './components/Navbar';
 import { HomeView } from './components/HomeView';
@@ -116,49 +116,70 @@ export function App() {
             providerId: isGoogle ? 'google' : 'password',
           });
 
-          // Subscribe in real-time to Firestore profile changes
-          unsubscribeProfile = subscribeToUserProfile(firebaseUser.uid, (profile) => {
-            if (!profile) return;
-
-            setUser({
-              name: profile.displayName || firebaseUser.displayName || 'Cricket Fan',
-              email: profile.email || firebaseUser.email || '',
-              avatar: profile.photoURL || firebaseUser.photoURL || DEFAULT_USER.avatar,
-              favoriteTeams: profile.preferences?.followedTeams || [],
-              favoritePlayers: profile.preferences?.followedPlayers || [],
-              theme: profile.preferences?.theme || 'dark',
-              onboardingCompleted: profile.onboardingCompleted,
-              masterclassProgress: profile.masterclassProgress || DEFAULT_USER.masterclassProgress,
-              preferences: {
-                preset: (profile.preferences?.defaultAlertPreset as any) || 'balanced',
-                busyMode: profile.preferences?.busyModeEnabled || false,
-                soundEnabled: profile.preferences?.notificationPreferences?.sound ?? true,
-                vibrationEnabled: true,
-                quietHours: { enabled: false, start: '23:00', end: '07:00' },
-                events: {
-                  matchStart: true,
-                  toss: true,
-                  matchResult: profile.preferences?.notificationPreferences?.matchResult ?? true,
-                  wicket: profile.preferences?.notificationPreferences?.wickets ?? true,
-                  halfCentury: profile.preferences?.notificationPreferences?.milestones ?? true,
-                  century: profile.preferences?.notificationPreferences?.milestones ?? true,
-                  boundaries: profile.preferences?.notificationPreferences?.boundaries ?? false,
-                  rainDelay: profile.preferences?.notificationPreferences?.rainDelays ?? true,
-                  playResumed: true,
-                  criticalOvers: true,
-                },
-              },
-            });
-
-            // Check if onboarding needs to be completed
-            if (profile.onboardingCompleted === false) {
-              setIsOnboardingOpen(true);
-            } else {
-              setIsOnboardingOpen(false);
-            }
+          // Synchronize authenticated user into Cloud SQL (PostgreSQL)
+          authFetch('/api/user/sync', {
+            method: 'POST',
+            body: JSON.stringify({ displayName: firebaseUser.displayName }),
+          }).catch((syncErr) => {
+            console.warn('Cloud SQL user sync notice:', syncErr);
           });
+
+          // Subscribe in real-time to Firestore profile changes
+          unsubscribeProfile = subscribeToUserProfile(
+            firebaseUser.uid,
+            (profile) => {
+              if (!profile) return;
+
+              setUser({
+                name: profile.displayName || firebaseUser.displayName || 'Cricket Fan',
+                email: profile.email || firebaseUser.email || '',
+                avatar: profile.photoURL || firebaseUser.photoURL || DEFAULT_USER.avatar,
+                favoriteTeams: profile.preferences?.followedTeams || [],
+                favoritePlayers: profile.preferences?.followedPlayers || [],
+                theme: profile.preferences?.theme || 'dark',
+                onboardingCompleted: profile.onboardingCompleted,
+                masterclassProgress: profile.masterclassProgress || DEFAULT_USER.masterclassProgress,
+                preferences: {
+                  preset: (profile.preferences?.defaultAlertPreset as any) || 'balanced',
+                  busyMode: profile.preferences?.busyModeEnabled || false,
+                  soundEnabled: profile.preferences?.notificationPreferences?.sound ?? true,
+                  vibrationEnabled: true,
+                  quietHours: { enabled: false, start: '23:00', end: '07:00' },
+                  events: {
+                    matchStart: true,
+                    toss: true,
+                    matchResult: profile.preferences?.notificationPreferences?.matchResult ?? true,
+                    wicket: profile.preferences?.notificationPreferences?.wickets ?? true,
+                    halfCentury: profile.preferences?.notificationPreferences?.milestones ?? true,
+                    century: profile.preferences?.notificationPreferences?.milestones ?? true,
+                    boundaries: profile.preferences?.notificationPreferences?.boundaries ?? false,
+                    rainDelay: profile.preferences?.notificationPreferences?.rainDelays ?? true,
+                    playResumed: true,
+                    criticalOvers: true,
+                  },
+                },
+              });
+
+              // Check if onboarding needs to be completed
+              if (profile.onboardingCompleted === false) {
+                setIsOnboardingOpen(true);
+              } else {
+                setIsOnboardingOpen(false);
+              }
+            },
+            (profileErr) => {
+              console.warn('Firestore profile snapshot error:', profileErr.code, profileErr.message);
+            }
+          );
         } catch (err) {
           console.error('Error synchronizing user profile:', err);
+          // Keep basic authenticated identity visible without overwriting or resetting Firestore
+          setUser((prev) => ({
+            ...prev,
+            name: firebaseUser.displayName || prev.name || 'Cricket Fan',
+            email: firebaseUser.email || prev.email || '',
+            avatar: firebaseUser.photoURL || prev.avatar || DEFAULT_USER.avatar,
+          }));
         }
       } else {
         // Reset to default guest state when signed out
@@ -189,6 +210,12 @@ export function App() {
   >([]);
 
   const isDark = user.theme === 'dark';
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', isDark);
+    root.style.colorScheme = isDark ? 'dark' : 'light';
+  }, [isDark]);
 
   const unreadNotifCount = notifications.filter((n) => !n.read).length;
 
@@ -239,7 +266,11 @@ export function App() {
       />
 
       {/* Main View Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 sm:pb-32">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-24 lg:pb-12">
+        <div
+          key={selectedMatch ? `match-${selectedMatch.id}` : activeTab}
+          className="cricket-view-enter"
+        >
         {selectedMatch ? (
           <MatchCenterView
             match={selectedMatch}
@@ -310,6 +341,7 @@ export function App() {
             )}
           </>
         )}
+        </div>
       </main>
 
       {/* AI Catch-Up Summary Modal */}

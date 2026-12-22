@@ -15,6 +15,7 @@ import {
 import { MatchData, UserProfile } from '../types';
 import { isSafeHttpUrl, getCricketDataStatus } from '../services/cricketDataService';
 import { TeamLogo } from './TeamLogo';
+import { formatScoreDisplay, hasScoreValue } from './home/matchFormatters';
 
 interface MatchesViewProps {
   matches: MatchData[];
@@ -33,6 +34,10 @@ const MatchCard: React.FC<{
 }> = ({ match, isDark, onSelectMatch, onOpenCatchUp }) => {
   const isLive = match.status === 'LIVE';
   const isInterrupted = match.status === 'INTERRUPTED';
+  const teamAHasScore = hasScoreValue(match.teamA.score);
+  const teamBHasScore = hasScoreValue(match.teamB.score);
+  const teamAScoreLabel = formatScoreDisplay(match.teamA.score, match.status, teamBHasScore);
+  const teamBScoreLabel = formatScoreDisplay(match.teamB.score, match.status, teamAHasScore);
 
   return (
     <div
@@ -49,7 +54,7 @@ const MatchCard: React.FC<{
         }`}
       >
         <span
-          className={`font-medium truncate max-w-[200px] ${
+          className={`font-medium truncate min-w-0 pr-2 ${
             isDark ? 'text-slate-400' : 'text-slate-700 font-bold'
           }`}
         >
@@ -99,23 +104,31 @@ const MatchCard: React.FC<{
       {/* Body Area */}
       <div className="p-5 cursor-pointer space-y-4" onClick={() => onSelectMatch(match)}>
         {/* Team A */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <TeamLogo
               logo={match.teamA.logo}
               name={match.teamA.name}
               shortName={match.teamA.shortName}
               size="md"
             />
-            <div>
-              <p className="font-bold text-base leading-tight">{match.teamA.name}</p>
+            <div className="min-w-0">
+              <p className="font-bold text-base leading-tight truncate">{match.teamA.name}</p>
               <p className={isDark ? 'text-xs text-slate-400' : 'text-xs text-slate-600 font-medium'}>
                 {match.teamA.shortName}
               </p>
             </div>
           </div>
-          <div className="text-right">
-            <p className="text-xl font-mono font-black tracking-tight">{match.teamA.score}</p>
+          <div className="text-right shrink-0">
+            <p
+              className={
+                teamAHasScore
+                  ? 'text-xl font-mono font-black tracking-tight'
+                  : `text-xs font-mono font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`
+              }
+            >
+              {teamAScoreLabel}
+            </p>
             <p
               className={
                 isDark
@@ -123,29 +136,37 @@ const MatchCard: React.FC<{
                   : 'text-[11px] text-slate-600 font-mono font-semibold'
               }
             >
-              {match.teamA.overs ? `${match.teamA.overs} ov` : ''}
+              {teamAHasScore && match.teamA.overs ? `${match.teamA.overs} ov` : ''}
             </p>
           </div>
         </div>
 
         {/* Team B */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <TeamLogo
               logo={match.teamB.logo}
               name={match.teamB.name}
               shortName={match.teamB.shortName}
               size="md"
             />
-            <div>
-              <p className="font-bold text-base leading-tight">{match.teamB.name}</p>
+            <div className="min-w-0">
+              <p className="font-bold text-base leading-tight truncate">{match.teamB.name}</p>
               <p className={isDark ? 'text-xs text-slate-400' : 'text-xs text-slate-600 font-medium'}>
                 {match.teamB.shortName}
               </p>
             </div>
           </div>
-          <div className="text-right">
-            <p className="text-xl font-mono font-black tracking-tight">{match.teamB.score || '-'}</p>
+          <div className="text-right shrink-0">
+            <p
+              className={
+                teamBHasScore
+                  ? 'text-xl font-mono font-black tracking-tight'
+                  : `text-xs font-mono font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`
+              }
+            >
+              {teamBScoreLabel}
+            </p>
             <p
               className={
                 isDark
@@ -153,7 +174,7 @@ const MatchCard: React.FC<{
                   : 'text-[11px] text-slate-600 font-mono font-semibold'
               }
             >
-              {match.teamB.overs ? `${match.teamB.overs} ov` : ''}
+              {teamBHasScore && match.teamB.overs ? `${match.teamB.overs} ov` : ''}
             </p>
           </div>
         </div>
@@ -184,7 +205,7 @@ const MatchCard: React.FC<{
 
         {/* Recent Ball Line */}
         {match.recentBalls && match.recentBalls.length > 0 && (
-          <div className="flex items-center gap-1.5 pt-1">
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
             <span
               className={`text-[10px] font-mono mr-1 uppercase ${
                 isDark ? 'text-slate-500' : 'text-slate-700 font-bold'
@@ -240,7 +261,7 @@ const MatchCard: React.FC<{
       >
         <button
           onClick={() => onOpenCatchUp(match)}
-          className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+          className={`cricket-tap flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 ${
             isDark
               ? 'bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30'
               : 'bg-cyan-100 hover:bg-cyan-200 text-cyan-950 border border-cyan-300 font-extrabold shadow-2xs'
@@ -252,7 +273,7 @@ const MatchCard: React.FC<{
 
         <button
           onClick={() => onSelectMatch(match)}
-          className="flex-1 py-2 px-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1 transition-all shadow-md shadow-cyan-500/20"
+          className="cricket-tap flex-1 py-2 px-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1 shadow-md shadow-cyan-500/20"
         >
           <span>Match Center</span>
           <ChevronRight className="w-3.5 h-3.5" />
@@ -761,7 +782,7 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
           {[
             { id: 'ALL', label: 'All Matches', count: matches.length },
             { id: 'LIVE', label: 'LIVE', count: liveCount, badge: true },
@@ -799,7 +820,7 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
         </div>
 
         {/* Tournament Chips */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
           <span className={`text-[11px] font-mono flex items-center gap-1 shrink-0 ${isDark ? 'text-slate-500' : 'text-slate-700 font-bold'}`}>
             <Filter className="w-3 h-3" /> Filter Series:
           </span>

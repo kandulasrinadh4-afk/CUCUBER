@@ -10,6 +10,13 @@ import {
   getCricketNews,
   getCricketSystemStatus,
 } from "./server/services/cricketHubService";
+import { requireAuth, type AuthRequest } from "./src/middleware/auth.ts";
+import {
+  getOrCreateUser,
+  getSavedArticlesForFirebaseUid,
+  removeSavedArticleForFirebaseUid,
+  saveArticleForFirebaseUid,
+} from "./src/db/users.ts";
 
 dotenv.config();
 
@@ -176,6 +183,102 @@ app.get("/api/cricket/summary/:id", async (req, res) => {
     return res.status(summary.statusCode || 200).json(summary);
   } catch (err: any) {
     return res.status(500).json({ error: "Could not retrieve match summary." });
+  }
+});
+
+// ==========================================
+// CLOUD SQL AUTHENTICATED USER & BOOKMARK ROUTES
+// ==========================================
+
+app.post("/api/user/sync", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const uid = req.user!.uid;
+    const email = req.user!.email ?? "";
+    const displayName =
+      typeof req.user!.name === "string"
+        ? req.user!.name
+        : typeof req.body?.displayName === "string"
+        ? req.body.displayName
+        : null;
+
+    const user = await getOrCreateUser(uid, email, displayName);
+    return res.json({ user });
+  } catch (error: unknown) {
+    console.error("Failed to sync user to Cloud SQL:", error);
+    const message =
+      error instanceof Error ? error.message : "Failed to sync user account.";
+    return res.status(500).json({ error: message });
+  }
+});
+
+app.get("/api/bookmarks", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const uid = req.user!.uid;
+    const email = req.user!.email ?? "";
+    const displayName =
+      typeof req.user!.name === "string" ? req.user!.name : null;
+
+    await getOrCreateUser(uid, email, displayName);
+    const articles = await getSavedArticlesForFirebaseUid(uid);
+    return res.json({ articles });
+  } catch (error: unknown) {
+    console.error("Failed to fetch saved articles:", error);
+    const message =
+      error instanceof Error ? error.message : "Failed to fetch saved articles.";
+    return res.status(500).json({ error: message });
+  }
+});
+
+app.post("/api/bookmarks", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const uid = req.user!.uid;
+    const email = req.user!.email ?? "";
+    const displayName =
+      typeof req.user!.name === "string" ? req.user!.name : null;
+
+    const articleId =
+      typeof req.body?.articleId === "string" ? req.body.articleId.trim() : "";
+    const title =
+      typeof req.body?.title === "string" ? req.body.title.trim() : "";
+
+    if (!articleId || !title) {
+      return res.status(400).json({ error: "articleId and title are required." });
+    }
+
+    const saved = await saveArticleForFirebaseUid(uid, email, displayName, {
+      articleId,
+      title,
+      source: typeof req.body?.source === "string" ? req.body.source : null,
+      category: typeof req.body?.category === "string" ? req.body.category : null,
+      url: typeof req.body?.url === "string" ? req.body.url : null,
+      imageUrl: typeof req.body?.imageUrl === "string" ? req.body.imageUrl : null,
+      summary: typeof req.body?.summary === "string" ? req.body.summary : null,
+    });
+
+    return res.status(201).json({ article: saved });
+  } catch (error: unknown) {
+    console.error("Failed to save article:", error);
+    const message =
+      error instanceof Error ? error.message : "Failed to save article.";
+    return res.status(500).json({ error: message });
+  }
+});
+
+app.delete("/api/bookmarks/:articleId", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const uid = req.user!.uid;
+    const articleId = req.params.articleId?.trim();
+    if (!articleId) {
+      return res.status(400).json({ error: "articleId is required." });
+    }
+
+    const result = await removeSavedArticleForFirebaseUid(uid, articleId);
+    return res.json(result);
+  } catch (error: unknown) {
+    console.error("Failed to remove saved article:", error);
+    const message =
+      error instanceof Error ? error.message : "Failed to remove saved article.";
+    return res.status(500).json({ error: message });
   }
 });
 
