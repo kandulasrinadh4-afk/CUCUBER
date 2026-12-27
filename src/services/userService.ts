@@ -8,7 +8,12 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
-import { FirestoreUserProfile, FirestoreUserPreferences, MasterclassProgress } from '../types';
+import {
+  FirestoreUserProfile,
+  FirestoreUserPreferences,
+  MasterclassProgress,
+  MatchAlertPreference,
+} from '../types';
 
 export enum OperationType {
   CREATE = 'create',
@@ -142,6 +147,9 @@ export function handleFirestoreError(
 // onAuthStateChanged and signIn/signUp share one safe check-and-create request.
 const inFlightProfileEnsures = new Map<string, Promise<FirestoreUserProfile>>();
 
+// Serializes per-match alert writes per UID to avoid lost updates on rapid toggles.
+const matchAlertWriteQueues = new Map<string, Promise<unknown>>();
+
 export const DEFAULT_MASTERCLASS_PROGRESS: MasterclassProgress = {
   completedLessons: [],
   currentLesson: null,
@@ -172,6 +180,7 @@ export const DEFAULT_USER_PREFERENCES: FirestoreUserPreferences = {
   followedPlayers: [],
   followedTournaments: [],
   savedNews: [],
+  matchAlerts: {},
 };
 
 export interface AuthUserInfo {
@@ -349,34 +358,211 @@ export async function updateUserProfile(
 }
 
 /**
- * Update user preferences inside the user document in Firestore.
+ * Update global user preferences inside the user document in Firestore atomically.
+ * Preserves existing preferences and per-match alert entries (`matchAlerts`) unless explicitly provided.
  */
 export async function updateUserPreferences(
   uid: string,
   preferencesUpdate: Partial<FirestoreUserPreferences>
 ): Promise<void> {
   if (!uid) throw new Error('User ID required.');
+  const path = `users/${uid}`;
 
   try {
     const userRef = doc(db, 'users', uid);
-    const currentProfile = await getUserProfile(uid);
+    await runTransaction(db, async (tx) => {
+      const snap = await tx.get(userRef);
+      if (!snap.exists()) {
+        throw new Error('User profile document missing.');
+      }
+      const existingData = snap.data() as FirestoreUserProfile;
+      const existingPrefs = existingData.preferences || DEFAULT_USER_PREFERENCES;
 
-    if (!currentProfile) {
-      throw new Error('User profile document missing.');
-    }
+      const updatedPreferences: FirestoreUserPreferences = {
+        ...existingPrefs,
+        ...preferencesUpdate,
+        // Never let a global preferences write accidentally overwrite match-specific alerts
+        matchAlerts:
+          preferencesUpdate.matchAlerts !== undefined
+            ? preferencesUpdate.matchAlerts
+            : existingPrefs.matchAlerts || {},
+      };
 
-    const updatedPreferences = {
-      ...currentProfile.preferences,
-      ...preferencesUpdate,
-    };
-
-    await updateDoc(userRef, {
-      preferences: updatedPreferences,
-      updatedAt: serverTimestamp(),
+      tx.update(userRef, {
+        preferences: updatedPreferences,
+        updatedAt: serverTimestamp(),
+      });
     });
   } catch (error) {
-    console.error('Error updating user preferences:', error);
-    throw new Error('Failed to update user preferences.');
+    throw handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+/**
+ * Atomically updates alert preferences for a single match under `users/{uid}.preferences.matchAlerts`.
+ * - Independent of global preferences and all other matches.
+ * - Never overwrites saved preferences for other matches or unpatched keys of this match.
+ * - Serializes rapid toggles per user to eliminate lost writes.
+ */
+export async function updateMatchAlertPreference(
+  uid: string,
+  matchId: string,
+  patch: Partial<MatchAlertPreference>
+): Promise<MatchAlertPreference> {
+  if (!uid) {
+    throw new FirestoreProfileError(
+      'User must be signed in to save match alerts.',
+      'unauthenticated',
+      OperationType.UPDATE,
+      null,
+      JSON.stringify({ error: 'Missing UID', code: 'unauthenticated' })
+    );
+  }
+  const cleanMatchId = String(matchId || '').trim();
+  if (!cleanMatchId) {
+    throw new Error('Match ID is required.');
+  }
+
+  const path = `users/${uid}`;
+  const prevQueued = matchAlertWriteQueues.get(uid) || Promise.resolve();
+
+  const runWrite = prevQueued
+    .catch(() => undefined)
+    .then(async () => {
+      try {
+        const userRef = doc(db, 'users', uid);
+        return await runTransaction(db, async (tx) => {
+          const snap = await tx.get(userRef);
+          if (!snap.exists()) {
+            throw new Error('User profile document missing.');
+          }
+          const existingProfile = snap.data() as FirestoreUserProfile;
+          const existingPrefs = existingProfile.preferences || DEFAULT_USER_PREFERENCES;
+          const existingMap = existingPrefs.matchAlerts || {};
+          const prevEntry = existingMap[cleanMatchId];
+
+          const mergedEntry: MatchAlertPreference = {
+            matchId: cleanMatchId,
+            matchStart: typeof patch.matchStart === 'boolean' ? patch.matchStart : Boolean(prevEntry?.matchStart),
+            wicket: typeof patch.wicket === 'boolean' ? patch.wicket : Boolean(prevEntry?.wicket),
+            fours: typeof patch.fours === 'boolean' ? patch.fours : Boolean(prevEntry?.fours),
+            sixes: typeof patch.sixes === 'boolean' ? patch.sixes : Boolean(prevEntry?.sixes),
+            milestones: typeof patch.milestones === 'boolean' ? patch.milestones : Boolean(prevEntry?.milestones),
+            rainDelay: typeof patch.rainDelay === 'boolean' ? patch.rainDelay : Boolean(prevEntry?.rainDelay),
+            playResumed: typeof patch.playResumed === 'boolean' ? patch.playResumed : Boolean(prevEntry?.playResumed),
+            matchResult: typeof patch.matchResult === 'boolean' ? patch.matchResult : Boolean(prevEntry?.matchResult),
+            archivedAsCompleted:
+              typeof patch.archivedAsCompleted === 'boolean'
+                ? patch.archivedAsCompleted
+                : Boolean(prevEntry?.archivedAsCompleted),
+            updatedAt: new Date().toISOString(),
+          };
+
+          const resolvedLabel = patch.matchLabel ?? prevEntry?.matchLabel;
+          if (typeof resolvedLabel === 'string' && resolvedLabel.trim()) {
+            mergedEntry.matchLabel = resolvedLabel;
+          }
+          const resolvedTournament = patch.tournament ?? prevEntry?.tournament;
+          if (typeof resolvedTournament === 'string' && resolvedTournament.trim()) {
+            mergedEntry.tournament = resolvedTournament;
+          }
+
+          const updatedMap: Record<string, MatchAlertPreference> = {
+            ...existingMap,
+            [cleanMatchId]: mergedEntry,
+          };
+
+          tx.update(userRef, {
+            preferences: {
+              ...existingPrefs,
+              matchAlerts: updatedMap,
+            },
+            updatedAt: serverTimestamp(),
+          });
+
+          return mergedEntry;
+        });
+      } catch (error) {
+        throw handleFirestoreError(error, OperationType.UPDATE, path);
+      }
+    });
+
+  matchAlertWriteQueues.set(uid, runWrite);
+  try {
+    return await runWrite;
+  } finally {
+    if (matchAlertWriteQueues.get(uid) === runWrite) {
+      matchAlertWriteQueues.delete(uid);
+    }
+  }
+}
+
+/**
+ * Marks completed/terminal matches as archived inside `users/{uid}.preferences.matchAlerts`
+ * without deleting historical match records or overwriting active matches.
+ * No-ops if all given completed matches are already archived (saves Firestore writes).
+ */
+export async function deactivateCompletedMatchAlerts(
+  uid: string,
+  completedMatchIds: string[]
+): Promise<boolean> {
+  if (!uid || completedMatchIds.length === 0) return false;
+  const path = `users/${uid}`;
+  const idSet = new Set(completedMatchIds.map((id) => String(id).trim()).filter(Boolean));
+  if (idSet.size === 0) return false;
+
+  const prevQueued = matchAlertWriteQueues.get(uid) || Promise.resolve();
+  const runWrite = prevQueued
+    .catch(() => undefined)
+    .then(async () => {
+      try {
+        const userRef = doc(db, 'users', uid);
+        return await runTransaction(db, async (tx) => {
+          const snap = await tx.get(userRef);
+          if (!snap.exists()) return false;
+          const existingProfile = snap.data() as FirestoreUserProfile;
+          const existingPrefs = existingProfile.preferences || DEFAULT_USER_PREFERENCES;
+          const existingMap = existingPrefs.matchAlerts || {};
+
+          let changed = false;
+          const nextMap: Record<string, MatchAlertPreference> = { ...existingMap };
+          const nowIso = new Date().toISOString();
+
+          for (const id of idSet) {
+            const entry = nextMap[id];
+            if (!entry || entry.archivedAsCompleted) continue;
+            nextMap[id] = {
+              ...entry,
+              archivedAsCompleted: true,
+              updatedAt: nowIso,
+            };
+            changed = true;
+          }
+
+          if (!changed) return false;
+
+          tx.update(userRef, {
+            preferences: {
+              ...existingPrefs,
+              matchAlerts: nextMap,
+            },
+            updatedAt: serverTimestamp(),
+          });
+          return true;
+        });
+      } catch (error) {
+        console.warn('Could not archive completed match alerts:', extractFirestoreErrorCode(error), path);
+        return false;
+      }
+    });
+
+  matchAlertWriteQueues.set(uid, runWrite);
+  try {
+    return await runWrite;
+  } finally {
+    if (matchAlertWriteQueues.get(uid) === runWrite) {
+      matchAlertWriteQueues.delete(uid);
+    }
   }
 }
 

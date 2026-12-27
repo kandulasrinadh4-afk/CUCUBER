@@ -178,6 +178,22 @@ export interface AlertPreferences {
   };
 }
 
+export interface MatchAlertPreference {
+  matchId: string;
+  matchLabel?: string;
+  tournament?: string;
+  matchStart: boolean;
+  wicket: boolean;
+  fours: boolean;
+  sixes: boolean;
+  milestones: boolean;
+  rainDelay: boolean;
+  playResumed: boolean;
+  matchResult: boolean;
+  updatedAt?: string;
+  archivedAsCompleted?: boolean;
+}
+
 export interface MasterclassProgress {
   completedLessons: string[];
   currentLesson: string | null;
@@ -233,6 +249,7 @@ export interface UserProfile {
   favoritePlayers: string[];
   theme: 'dark' | 'light';
   preferences: AlertPreferences;
+  matchAlerts?: Record<string, MatchAlertPreference>;
   onboardingCompleted?: boolean;
   masterclassProgress?: MasterclassProgress;
 }
@@ -261,6 +278,7 @@ export interface FirestoreUserPreferences {
   followedPlayers: string[];
   followedTournaments: string[];
   savedNews: string[];
+  matchAlerts?: Record<string, MatchAlertPreference>;
 }
 
 export interface FirestoreUserProfile {

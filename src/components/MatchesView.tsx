@@ -17,6 +17,12 @@ import { isSafeHttpUrl, getCricketDataStatus } from '../services/cricketDataServ
 import { TeamLogo } from './TeamLogo';
 import { formatScoreDisplay, hasScoreValue } from './home/matchFormatters';
 
+export interface MatchesViewFilterState {
+  filter: 'ALL' | 'LIVE' | 'UPCOMING' | 'RECENT';
+  searchQuery: string;
+  selectedTournament: string;
+}
+
 interface MatchesViewProps {
   matches: MatchData[];
   user: UserProfile;
@@ -24,6 +30,8 @@ interface MatchesViewProps {
   onOpenCatchUp: (match: MatchData) => void;
   onRefresh?: () => void;
   isLoading?: boolean;
+  filterState?: MatchesViewFilterState;
+  onFilterStateChange?: (next: MatchesViewFilterState) => void;
 }
 
 const MatchCard: React.FC<{
@@ -631,10 +639,30 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
   onOpenCatchUp,
   onRefresh,
   isLoading = false,
+  filterState,
+  onFilterStateChange,
 }) => {
-  const [filter, setFilter] = useState<'ALL' | 'LIVE' | 'UPCOMING' | 'RECENT'>('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedTournament, setSelectedTournament] = useState<string>('All');
+  const [internalFilterState, setInternalFilterState] = useState<MatchesViewFilterState>({
+    filter: 'ALL',
+    searchQuery: '',
+    selectedTournament: 'All',
+  });
+
+  const activeFilterState = filterState ?? internalFilterState;
+  const { filter, searchQuery, selectedTournament } = activeFilterState;
+
+  const updateFilterState = (patch: Partial<MatchesViewFilterState>) => {
+    const next = { ...activeFilterState, ...patch };
+    if (onFilterStateChange) {
+      onFilterStateChange(next);
+    } else {
+      setInternalFilterState(next);
+    }
+  };
+
+  const setFilter = (next: MatchesViewFilterState['filter']) => updateFilterState({ filter: next });
+  const setSearchQuery = (next: string) => updateFilterState({ searchQuery: next });
+  const setSelectedTournament = (next: string) => updateFilterState({ selectedTournament: next });
 
   const isDark = user.theme === 'dark';
 

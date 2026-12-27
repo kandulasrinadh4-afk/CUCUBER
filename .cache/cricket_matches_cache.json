@@ -1,619 +1,7 @@
 {
-  "timestamp": 1797933638606,
+  "timestamp": 1798350341985,
   "provider": "sportmonks",
   "data": [
-    {
-      "id": "sm-70805",
-      "matchId": "sm-70805",
-      "provider": "sportmonks",
-      "providerMatchId": "70805",
-      "tournament": "Big Bash League",
-      "category": "Franchise",
-      "title": "9th Match • Sydney Cricket Ground",
-      "matchType": "T20",
-      "date": "2026-12-22",
-      "venue": "Sydney Cricket Ground",
-      "city": "Moore Park,  Sydney, New South Wales",
-      "country": null,
-      "status": "LIVE",
-      "startTime": "2026-12-22T08:15:00.000000Z",
-      "homeTeam": {
-        "name": "Sydney Sixers",
-        "shortName": "SS",
-        "score": null,
-        "wickets": null,
-        "overs": null,
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/21/53.png"
-      },
-      "awayTeam": {
-        "name": "Melbourne Renegades",
-        "shortName": "MR",
-        "score": "228/9",
-        "wickets": 9,
-        "overs": "20",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/18/50.png"
-      },
-      "target": null,
-      "requiredRuns": null,
-      "requiredBalls": null,
-      "runRate": 11.4,
-      "result": null,
-      "winner": null,
-      "tossWinner": "Sydney Sixers",
-      "tossDecision": "bowl",
-      "playerOfMatch": null,
-      "statusText": "Target 229 runs",
-      "sources": [
-        {
-          "title": "Sportmonks Cricket API",
-          "url": "https://www.sportmonks.com/cricket-api/"
-        }
-      ],
-      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
-      "ballByBallSupported": false,
-      "teamA": {
-        "name": "Sydney Sixers",
-        "shortName": "SS",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/21/53.png",
-        "score": "Yet to bat",
-        "overs": ""
-      },
-      "teamB": {
-        "name": "Melbourne Renegades",
-        "shortName": "MR",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/18/50.png",
-        "score": "228/9",
-        "overs": "20"
-      },
-      "crr": 11.4,
-      "recentBalls": [],
-      "currentInnings": {
-        "inningsNumber": 1,
-        "teamName": "Melbourne Renegades",
-        "teamShort": "MR",
-        "score": "228/9",
-        "runs": 228,
-        "wickets": 9,
-        "overs": "20",
-        "runRate": 11.4,
-        "batters": [],
-        "bowlers": [],
-        "fallOfWickets": [],
-        "partnerships": [],
-        "yetToBat": [],
-        "extras": {
-          "wides": 7,
-          "noBalls": 0,
-          "byes": 1,
-          "legByes": 1,
-          "penalty": 0,
-          "total": 9,
-          "details": "b 1, lb 1, w 7, nb 0, p 0"
-        }
-      },
-      "commentary": [],
-      "innings": [
-        {
-          "inningsNumber": 1,
-          "teamName": "Melbourne Renegades",
-          "teamShort": "MR",
-          "score": "228/9",
-          "runs": 228,
-          "wickets": 9,
-          "overs": "20",
-          "runRate": 11.4,
-          "batters": [],
-          "bowlers": [],
-          "fallOfWickets": [],
-          "partnerships": [],
-          "yetToBat": [],
-          "extras": {
-            "wides": 7,
-            "noBalls": 0,
-            "byes": 1,
-            "legByes": 1,
-            "penalty": 0,
-            "total": 9,
-            "details": "b 1, lb 1, w 7, nb 0, p 0"
-          }
-        }
-      ],
-      "lastUpdated": "2026-12-22T10:00:38.605Z",
-      "toss": "Sydney Sixers won the toss and elected to bowl",
-      "matchSummary": "Target 229 runs"
-    },
-    {
-      "id": "sm-71110",
-      "matchId": "sm-71110",
-      "provider": "sportmonks",
-      "providerMatchId": "71110",
-      "tournament": "Twenty20 International",
-      "category": "International",
-      "title": "1st T20I • Niranjan Shah Stadium C",
-      "matchType": "T20I",
-      "date": "2026-12-22",
-      "venue": "Niranjan Shah Stadium C",
-      "city": "Rajkot",
-      "country": null,
-      "status": "UPCOMING",
-      "startTime": "2026-12-22T13:30:00.000000Z",
-      "homeTeam": {
-        "name": "India",
-        "shortName": "IND",
-        "score": null,
-        "wickets": null,
-        "overs": null,
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/10/10.png"
-      },
-      "awayTeam": {
-        "name": "Sri Lanka",
-        "shortName": "SL",
-        "score": null,
-        "wickets": null,
-        "overs": null,
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/7/39.png"
-      },
-      "target": null,
-      "requiredRuns": null,
-      "requiredBalls": null,
-      "runRate": null,
-      "result": null,
-      "winner": null,
-      "tossWinner": null,
-      "tossDecision": null,
-      "playerOfMatch": null,
-      "statusText": "Starts Tue, 22 Dec 2026 13:30:00 GMT",
-      "sources": [
-        {
-          "title": "Sportmonks Cricket API",
-          "url": "https://www.sportmonks.com/cricket-api/"
-        }
-      ],
-      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
-      "ballByBallSupported": false,
-      "teamA": {
-        "name": "India",
-        "shortName": "IND",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/10/10.png",
-        "score": "TBA",
-        "overs": ""
-      },
-      "teamB": {
-        "name": "Sri Lanka",
-        "shortName": "SL",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/7/39.png",
-        "score": "TBA",
-        "overs": ""
-      },
-      "recentBalls": [],
-      "currentInnings": {
-        "inningsNumber": 1,
-        "teamName": "India",
-        "teamShort": "IND",
-        "score": "0/0",
-        "runs": null,
-        "wickets": null,
-        "overs": "0.0",
-        "runRate": null,
-        "batters": [],
-        "bowlers": [],
-        "fallOfWickets": [],
-        "partnerships": [],
-        "yetToBat": []
-      },
-      "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.605Z"
-    },
-    {
-      "id": "sm-70806",
-      "matchId": "sm-70806",
-      "provider": "sportmonks",
-      "providerMatchId": "70806",
-      "tournament": "Big Bash League",
-      "category": "Franchise",
-      "title": "10th Match • Adelaide Oval",
-      "matchType": "T20",
-      "date": "2026-12-23",
-      "venue": "Adelaide Oval",
-      "city": "Adelaide",
-      "country": null,
-      "status": "UPCOMING",
-      "startTime": "2026-12-23T08:15:00.000000Z",
-      "homeTeam": {
-        "name": "Adelaide Strikers",
-        "shortName": "AS",
-        "score": null,
-        "wickets": null,
-        "overs": null,
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/15/47.png"
-      },
-      "awayTeam": {
-        "name": "Sydney Thunder",
-        "shortName": "SYT",
-        "score": null,
-        "wickets": null,
-        "overs": null,
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/22/54.png"
-      },
-      "target": null,
-      "requiredRuns": null,
-      "requiredBalls": null,
-      "runRate": null,
-      "result": null,
-      "winner": null,
-      "tossWinner": null,
-      "tossDecision": null,
-      "playerOfMatch": null,
-      "statusText": "Starts Wed, 23 Dec 2026 08:15:00 GMT",
-      "sources": [
-        {
-          "title": "Sportmonks Cricket API",
-          "url": "https://www.sportmonks.com/cricket-api/"
-        }
-      ],
-      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
-      "ballByBallSupported": false,
-      "teamA": {
-        "name": "Adelaide Strikers",
-        "shortName": "AS",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/15/47.png",
-        "score": "TBA",
-        "overs": ""
-      },
-      "teamB": {
-        "name": "Sydney Thunder",
-        "shortName": "SYT",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/22/54.png",
-        "score": "TBA",
-        "overs": ""
-      },
-      "recentBalls": [],
-      "currentInnings": {
-        "inningsNumber": 1,
-        "teamName": "Adelaide Strikers",
-        "teamShort": "AS",
-        "score": "0/0",
-        "runs": null,
-        "wickets": null,
-        "overs": "0.0",
-        "runRate": null,
-        "batters": [],
-        "bowlers": [],
-        "fallOfWickets": [],
-        "partnerships": [],
-        "yetToBat": []
-      },
-      "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.605Z"
-    },
-    {
-      "id": "sm-70807",
-      "matchId": "sm-70807",
-      "provider": "sportmonks",
-      "providerMatchId": "70807",
-      "tournament": "Big Bash League",
-      "category": "Franchise",
-      "title": "11th Match • Junction Oval",
-      "matchType": "T20",
-      "date": "2026-12-24",
-      "venue": "Junction Oval",
-      "city": "Melbourne",
-      "country": null,
-      "status": "UPCOMING",
-      "startTime": "2026-12-24T08:15:00.000000Z",
-      "homeTeam": {
-        "name": "Melbourne Renegades",
-        "shortName": "MR",
-        "score": null,
-        "wickets": null,
-        "overs": null,
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/18/50.png"
-      },
-      "awayTeam": {
-        "name": "Hobart Hurricanes",
-        "shortName": "HH",
-        "score": null,
-        "wickets": null,
-        "overs": null,
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/17/49.png"
-      },
-      "target": null,
-      "requiredRuns": null,
-      "requiredBalls": null,
-      "runRate": null,
-      "result": null,
-      "winner": null,
-      "tossWinner": null,
-      "tossDecision": null,
-      "playerOfMatch": null,
-      "statusText": "Starts Thu, 24 Dec 2026 08:15:00 GMT",
-      "sources": [
-        {
-          "title": "Sportmonks Cricket API",
-          "url": "https://www.sportmonks.com/cricket-api/"
-        }
-      ],
-      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
-      "ballByBallSupported": false,
-      "teamA": {
-        "name": "Melbourne Renegades",
-        "shortName": "MR",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/18/50.png",
-        "score": "TBA",
-        "overs": ""
-      },
-      "teamB": {
-        "name": "Hobart Hurricanes",
-        "shortName": "HH",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/17/49.png",
-        "score": "TBA",
-        "overs": ""
-      },
-      "recentBalls": [],
-      "currentInnings": {
-        "inningsNumber": 1,
-        "teamName": "Melbourne Renegades",
-        "teamShort": "MR",
-        "score": "0/0",
-        "runs": null,
-        "wickets": null,
-        "overs": "0.0",
-        "runRate": null,
-        "batters": [],
-        "bowlers": [],
-        "fallOfWickets": [],
-        "partnerships": [],
-        "yetToBat": []
-      },
-      "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.605Z"
-    },
-    {
-      "id": "sm-71111",
-      "matchId": "sm-71111",
-      "provider": "sportmonks",
-      "providerMatchId": "71111",
-      "tournament": "Twenty20 International",
-      "category": "International",
-      "title": "2nd T20I • Barabati Stadium",
-      "matchType": "T20I",
-      "date": "2026-12-24",
-      "venue": "Barabati Stadium",
-      "city": "Cuttack",
-      "country": null,
-      "status": "UPCOMING",
-      "startTime": "2026-12-24T13:30:00.000000Z",
-      "homeTeam": {
-        "name": "India",
-        "shortName": "IND",
-        "score": null,
-        "wickets": null,
-        "overs": null,
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/10/10.png"
-      },
-      "awayTeam": {
-        "name": "Sri Lanka",
-        "shortName": "SL",
-        "score": null,
-        "wickets": null,
-        "overs": null,
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/7/39.png"
-      },
-      "target": null,
-      "requiredRuns": null,
-      "requiredBalls": null,
-      "runRate": null,
-      "result": null,
-      "winner": null,
-      "tossWinner": null,
-      "tossDecision": null,
-      "playerOfMatch": null,
-      "statusText": "Starts Thu, 24 Dec 2026 13:30:00 GMT",
-      "sources": [
-        {
-          "title": "Sportmonks Cricket API",
-          "url": "https://www.sportmonks.com/cricket-api/"
-        }
-      ],
-      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
-      "ballByBallSupported": false,
-      "teamA": {
-        "name": "India",
-        "shortName": "IND",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/10/10.png",
-        "score": "TBA",
-        "overs": ""
-      },
-      "teamB": {
-        "name": "Sri Lanka",
-        "shortName": "SL",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/7/39.png",
-        "score": "TBA",
-        "overs": ""
-      },
-      "recentBalls": [],
-      "currentInnings": {
-        "inningsNumber": 1,
-        "teamName": "India",
-        "teamShort": "IND",
-        "score": "0/0",
-        "runs": null,
-        "wickets": null,
-        "overs": "0.0",
-        "runRate": null,
-        "batters": [],
-        "bowlers": [],
-        "fallOfWickets": [],
-        "partnerships": [],
-        "yetToBat": []
-      },
-      "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.605Z"
-    },
-    {
-      "id": "sm-70808",
-      "matchId": "sm-70808",
-      "provider": "sportmonks",
-      "providerMatchId": "70808",
-      "tournament": "Big Bash League",
-      "category": "Franchise",
-      "title": "12th Match • Sydney Cricket Ground",
-      "matchType": "T20",
-      "date": "2026-12-26",
-      "venue": "Sydney Cricket Ground",
-      "city": "Moore Park,  Sydney, New South Wales",
-      "country": null,
-      "status": "UPCOMING",
-      "startTime": "2026-12-26T07:05:00.000000Z",
-      "homeTeam": {
-        "name": "Sydney Sixers",
-        "shortName": "SS",
-        "score": null,
-        "wickets": null,
-        "overs": null,
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/21/53.png"
-      },
-      "awayTeam": {
-        "name": "Brisbane Heat",
-        "shortName": "BH",
-        "score": null,
-        "wickets": null,
-        "overs": null,
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/16/48.png"
-      },
-      "target": null,
-      "requiredRuns": null,
-      "requiredBalls": null,
-      "runRate": null,
-      "result": null,
-      "winner": null,
-      "tossWinner": null,
-      "tossDecision": null,
-      "playerOfMatch": null,
-      "statusText": "Starts Sat, 26 Dec 2026 07:05:00 GMT",
-      "sources": [
-        {
-          "title": "Sportmonks Cricket API",
-          "url": "https://www.sportmonks.com/cricket-api/"
-        }
-      ],
-      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
-      "ballByBallSupported": false,
-      "teamA": {
-        "name": "Sydney Sixers",
-        "shortName": "SS",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/21/53.png",
-        "score": "TBA",
-        "overs": ""
-      },
-      "teamB": {
-        "name": "Brisbane Heat",
-        "shortName": "BH",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/16/48.png",
-        "score": "TBA",
-        "overs": ""
-      },
-      "recentBalls": [],
-      "currentInnings": {
-        "inningsNumber": 1,
-        "teamName": "Sydney Sixers",
-        "teamShort": "SS",
-        "score": "0/0",
-        "runs": null,
-        "wickets": null,
-        "overs": "0.0",
-        "runRate": null,
-        "batters": [],
-        "bowlers": [],
-        "fallOfWickets": [],
-        "partnerships": [],
-        "yetToBat": []
-      },
-      "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.605Z"
-    },
-    {
-      "id": "sm-70809",
-      "matchId": "sm-70809",
-      "provider": "sportmonks",
-      "providerMatchId": "70809",
-      "tournament": "Big Bash League",
-      "category": "Franchise",
-      "title": "13th Match • Perth Stadium",
-      "matchType": "T20",
-      "date": "2026-12-26",
-      "venue": "Perth Stadium",
-      "city": "Perth, Western Australia",
-      "country": null,
-      "status": "UPCOMING",
-      "startTime": "2026-12-26T10:15:00.000000Z",
-      "homeTeam": {
-        "name": "Perth Scorchers",
-        "shortName": "PS",
-        "score": null,
-        "wickets": null,
-        "overs": null,
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/20/52.png"
-      },
-      "awayTeam": {
-        "name": "Melbourne Stars",
-        "shortName": "MLS",
-        "score": null,
-        "wickets": null,
-        "overs": null,
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/19/51.png"
-      },
-      "target": null,
-      "requiredRuns": null,
-      "requiredBalls": null,
-      "runRate": null,
-      "result": null,
-      "winner": null,
-      "tossWinner": null,
-      "tossDecision": null,
-      "playerOfMatch": null,
-      "statusText": "Starts Sat, 26 Dec 2026 10:15:00 GMT",
-      "sources": [
-        {
-          "title": "Sportmonks Cricket API",
-          "url": "https://www.sportmonks.com/cricket-api/"
-        }
-      ],
-      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
-      "ballByBallSupported": false,
-      "teamA": {
-        "name": "Perth Scorchers",
-        "shortName": "PS",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/20/52.png",
-        "score": "TBA",
-        "overs": ""
-      },
-      "teamB": {
-        "name": "Melbourne Stars",
-        "shortName": "MLS",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/19/51.png",
-        "score": "TBA",
-        "overs": ""
-      },
-      "recentBalls": [],
-      "currentInnings": {
-        "inningsNumber": 1,
-        "teamName": "Perth Scorchers",
-        "teamShort": "PS",
-        "score": "0/0",
-        "runs": null,
-        "wickets": null,
-        "overs": "0.0",
-        "runRate": null,
-        "batters": [],
-        "bowlers": [],
-        "fallOfWickets": [],
-        "partnerships": [],
-        "yetToBat": []
-      },
-      "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.605Z"
-    },
     {
       "id": "sm-70810",
       "matchId": "sm-70810",
@@ -694,7 +82,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.605Z"
+      "lastUpdated": "2026-12-27T05:45:41.979Z"
     },
     {
       "id": "sm-71112",
@@ -776,7 +164,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.605Z"
+      "lastUpdated": "2026-12-27T05:45:41.979Z"
     },
     {
       "id": "sm-70811",
@@ -858,7 +246,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.979Z"
     },
     {
       "id": "sm-70812",
@@ -940,7 +328,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.979Z"
     },
     {
       "id": "sm-70813",
@@ -1022,7 +410,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.979Z"
     },
     {
       "id": "sm-70814",
@@ -1104,7 +492,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.979Z"
     },
     {
       "id": "sm-70815",
@@ -1186,7 +574,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.979Z"
     },
     {
       "id": "sm-70816",
@@ -1268,7 +656,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.979Z"
     },
     {
       "id": "sm-70817",
@@ -1350,7 +738,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.979Z"
     },
     {
       "id": "sm-70818",
@@ -1432,7 +820,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.979Z"
     },
     {
       "id": "sm-70819",
@@ -1514,7 +902,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.979Z"
     },
     {
       "id": "sm-70820",
@@ -1596,7 +984,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.979Z"
     },
     {
       "id": "sm-70821",
@@ -1678,7 +1066,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.979Z"
     },
     {
       "id": "sm-70822",
@@ -1760,7 +1148,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.979Z"
     },
     {
       "id": "sm-70823",
@@ -1842,7 +1230,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.978Z"
     },
     {
       "id": "sm-70824",
@@ -1924,7 +1312,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.978Z"
     },
     {
       "id": "sm-70825",
@@ -2006,7 +1394,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.978Z"
     },
     {
       "id": "sm-70826",
@@ -2088,7 +1476,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.977Z"
     },
     {
       "id": "sm-70827",
@@ -2170,7 +1558,7 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.977Z"
     },
     {
       "id": "sm-70828",
@@ -2252,7 +1640,1507 @@
         "yetToBat": []
       },
       "commentary": [],
-      "lastUpdated": "2026-12-22T10:00:38.604Z"
+      "lastUpdated": "2026-12-27T05:45:41.976Z"
+    },
+    {
+      "id": "sm-70829",
+      "matchId": "sm-70829",
+      "provider": "sportmonks",
+      "providerMatchId": "70829",
+      "tournament": "Big Bash League",
+      "category": "Franchise",
+      "title": "33rd Match • Adelaide Oval",
+      "matchType": "T20",
+      "date": "2027-01-12",
+      "venue": "Adelaide Oval",
+      "city": "Adelaide",
+      "country": null,
+      "status": "UPCOMING",
+      "startTime": "2027-01-12T08:15:00.000000Z",
+      "homeTeam": {
+        "name": "Adelaide Strikers",
+        "shortName": "AS",
+        "score": null,
+        "wickets": null,
+        "overs": null,
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/15/47.png"
+      },
+      "awayTeam": {
+        "name": "Hobart Hurricanes",
+        "shortName": "HH",
+        "score": null,
+        "wickets": null,
+        "overs": null,
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/17/49.png"
+      },
+      "target": null,
+      "requiredRuns": null,
+      "requiredBalls": null,
+      "runRate": null,
+      "result": null,
+      "winner": null,
+      "tossWinner": null,
+      "tossDecision": null,
+      "playerOfMatch": null,
+      "statusText": "Starts Tue, 12 Jan 2027 08:15:00 GMT",
+      "sources": [
+        {
+          "title": "Sportmonks Cricket API",
+          "url": "https://www.sportmonks.com/cricket-api/"
+        }
+      ],
+      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
+      "ballByBallSupported": false,
+      "teamA": {
+        "name": "Adelaide Strikers",
+        "shortName": "AS",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/15/47.png",
+        "score": "TBA",
+        "overs": ""
+      },
+      "teamB": {
+        "name": "Hobart Hurricanes",
+        "shortName": "HH",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/17/49.png",
+        "score": "TBA",
+        "overs": ""
+      },
+      "recentBalls": [],
+      "currentInnings": {
+        "inningsNumber": 1,
+        "teamName": "Adelaide Strikers",
+        "teamShort": "AS",
+        "score": "0/0",
+        "runs": null,
+        "wickets": null,
+        "overs": "0.0",
+        "runRate": null,
+        "batters": [],
+        "bowlers": [],
+        "fallOfWickets": [],
+        "partnerships": [],
+        "yetToBat": []
+      },
+      "commentary": [],
+      "lastUpdated": "2026-12-27T05:45:41.976Z"
+    },
+    {
+      "id": "sm-70830",
+      "matchId": "sm-70830",
+      "provider": "sportmonks",
+      "providerMatchId": "70830",
+      "tournament": "Big Bash League",
+      "category": "Franchise",
+      "title": "34th Match • Perth Stadium",
+      "matchType": "T20",
+      "date": "2027-01-13",
+      "venue": "Perth Stadium",
+      "city": "Perth, Western Australia",
+      "country": null,
+      "status": "UPCOMING",
+      "startTime": "2027-01-13T08:15:00.000000Z",
+      "homeTeam": {
+        "name": "Perth Scorchers",
+        "shortName": "PS",
+        "score": null,
+        "wickets": null,
+        "overs": null,
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/20/52.png"
+      },
+      "awayTeam": {
+        "name": "Melbourne Renegades",
+        "shortName": "MR",
+        "score": null,
+        "wickets": null,
+        "overs": null,
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/18/50.png"
+      },
+      "target": null,
+      "requiredRuns": null,
+      "requiredBalls": null,
+      "runRate": null,
+      "result": null,
+      "winner": null,
+      "tossWinner": null,
+      "tossDecision": null,
+      "playerOfMatch": null,
+      "statusText": "Starts Wed, 13 Jan 2027 08:15:00 GMT",
+      "sources": [
+        {
+          "title": "Sportmonks Cricket API",
+          "url": "https://www.sportmonks.com/cricket-api/"
+        }
+      ],
+      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
+      "ballByBallSupported": false,
+      "teamA": {
+        "name": "Perth Scorchers",
+        "shortName": "PS",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/20/52.png",
+        "score": "TBA",
+        "overs": ""
+      },
+      "teamB": {
+        "name": "Melbourne Renegades",
+        "shortName": "MR",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/18/50.png",
+        "score": "TBA",
+        "overs": ""
+      },
+      "recentBalls": [],
+      "currentInnings": {
+        "inningsNumber": 1,
+        "teamName": "Perth Scorchers",
+        "teamShort": "PS",
+        "score": "0/0",
+        "runs": null,
+        "wickets": null,
+        "overs": "0.0",
+        "runRate": null,
+        "batters": [],
+        "bowlers": [],
+        "fallOfWickets": [],
+        "partnerships": [],
+        "yetToBat": []
+      },
+      "commentary": [],
+      "lastUpdated": "2026-12-27T05:45:41.976Z"
+    },
+    {
+      "id": "sm-70831",
+      "matchId": "sm-70831",
+      "provider": "sportmonks",
+      "providerMatchId": "70831",
+      "tournament": "Big Bash League",
+      "category": "Franchise",
+      "title": "35th Match • Melbourne Cricket Ground",
+      "matchType": "T20",
+      "date": "2027-01-14",
+      "venue": "Melbourne Cricket Ground",
+      "city": "Jolimont,  Melbourne, Victoria",
+      "country": null,
+      "status": "UPCOMING",
+      "startTime": "2027-01-14T08:15:00.000000Z",
+      "homeTeam": {
+        "name": "Melbourne Stars",
+        "shortName": "MLS",
+        "score": null,
+        "wickets": null,
+        "overs": null,
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/19/51.png"
+      },
+      "awayTeam": {
+        "name": "Hobart Hurricanes",
+        "shortName": "HH",
+        "score": null,
+        "wickets": null,
+        "overs": null,
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/17/49.png"
+      },
+      "target": null,
+      "requiredRuns": null,
+      "requiredBalls": null,
+      "runRate": null,
+      "result": null,
+      "winner": null,
+      "tossWinner": null,
+      "tossDecision": null,
+      "playerOfMatch": null,
+      "statusText": "Starts Thu, 14 Jan 2027 08:15:00 GMT",
+      "sources": [
+        {
+          "title": "Sportmonks Cricket API",
+          "url": "https://www.sportmonks.com/cricket-api/"
+        }
+      ],
+      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
+      "ballByBallSupported": false,
+      "teamA": {
+        "name": "Melbourne Stars",
+        "shortName": "MLS",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/19/51.png",
+        "score": "TBA",
+        "overs": ""
+      },
+      "teamB": {
+        "name": "Hobart Hurricanes",
+        "shortName": "HH",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/17/49.png",
+        "score": "TBA",
+        "overs": ""
+      },
+      "recentBalls": [],
+      "currentInnings": {
+        "inningsNumber": 1,
+        "teamName": "Melbourne Stars",
+        "teamShort": "MLS",
+        "score": "0/0",
+        "runs": null,
+        "wickets": null,
+        "overs": "0.0",
+        "runRate": null,
+        "batters": [],
+        "bowlers": [],
+        "fallOfWickets": [],
+        "partnerships": [],
+        "yetToBat": []
+      },
+      "commentary": [],
+      "lastUpdated": "2026-12-27T05:45:41.976Z"
+    },
+    {
+      "id": "sm-70832",
+      "matchId": "sm-70832",
+      "provider": "sportmonks",
+      "providerMatchId": "70832",
+      "tournament": "Big Bash League",
+      "category": "Franchise",
+      "title": "36th Match • Sydney Cricket Ground",
+      "matchType": "T20",
+      "date": "2027-01-15",
+      "venue": "Sydney Cricket Ground",
+      "city": "Moore Park,  Sydney, New South Wales",
+      "country": null,
+      "status": "UPCOMING",
+      "startTime": "2027-01-15T08:15:00.000000Z",
+      "homeTeam": {
+        "name": "Sydney Sixers",
+        "shortName": "SS",
+        "score": null,
+        "wickets": null,
+        "overs": null,
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/21/53.png"
+      },
+      "awayTeam": {
+        "name": "Sydney Thunder",
+        "shortName": "SYT",
+        "score": null,
+        "wickets": null,
+        "overs": null,
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/22/54.png"
+      },
+      "target": null,
+      "requiredRuns": null,
+      "requiredBalls": null,
+      "runRate": null,
+      "result": null,
+      "winner": null,
+      "tossWinner": null,
+      "tossDecision": null,
+      "playerOfMatch": null,
+      "statusText": "Starts Fri, 15 Jan 2027 08:15:00 GMT",
+      "sources": [
+        {
+          "title": "Sportmonks Cricket API",
+          "url": "https://www.sportmonks.com/cricket-api/"
+        }
+      ],
+      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
+      "ballByBallSupported": false,
+      "teamA": {
+        "name": "Sydney Sixers",
+        "shortName": "SS",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/21/53.png",
+        "score": "TBA",
+        "overs": ""
+      },
+      "teamB": {
+        "name": "Sydney Thunder",
+        "shortName": "SYT",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/22/54.png",
+        "score": "TBA",
+        "overs": ""
+      },
+      "recentBalls": [],
+      "currentInnings": {
+        "inningsNumber": 1,
+        "teamName": "Sydney Sixers",
+        "teamShort": "SS",
+        "score": "0/0",
+        "runs": null,
+        "wickets": null,
+        "overs": "0.0",
+        "runRate": null,
+        "batters": [],
+        "bowlers": [],
+        "fallOfWickets": [],
+        "partnerships": [],
+        "yetToBat": []
+      },
+      "commentary": [],
+      "lastUpdated": "2026-12-27T05:45:41.976Z"
+    },
+    {
+      "id": "sm-70833",
+      "matchId": "sm-70833",
+      "provider": "sportmonks",
+      "providerMatchId": "70833",
+      "tournament": "Big Bash League",
+      "category": "Franchise",
+      "title": "37th Match • Adelaide Oval",
+      "matchType": "T20",
+      "date": "2027-01-16",
+      "venue": "Adelaide Oval",
+      "city": "Adelaide",
+      "country": null,
+      "status": "UPCOMING",
+      "startTime": "2027-01-16T05:00:00.000000Z",
+      "homeTeam": {
+        "name": "Adelaide Strikers",
+        "shortName": "AS",
+        "score": null,
+        "wickets": null,
+        "overs": null,
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/15/47.png"
+      },
+      "awayTeam": {
+        "name": "Perth Scorchers",
+        "shortName": "PS",
+        "score": null,
+        "wickets": null,
+        "overs": null,
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/20/52.png"
+      },
+      "target": null,
+      "requiredRuns": null,
+      "requiredBalls": null,
+      "runRate": null,
+      "result": null,
+      "winner": null,
+      "tossWinner": null,
+      "tossDecision": null,
+      "playerOfMatch": null,
+      "statusText": "Starts Sat, 16 Jan 2027 05:00:00 GMT",
+      "sources": [
+        {
+          "title": "Sportmonks Cricket API",
+          "url": "https://www.sportmonks.com/cricket-api/"
+        }
+      ],
+      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
+      "ballByBallSupported": false,
+      "teamA": {
+        "name": "Adelaide Strikers",
+        "shortName": "AS",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/15/47.png",
+        "score": "TBA",
+        "overs": ""
+      },
+      "teamB": {
+        "name": "Perth Scorchers",
+        "shortName": "PS",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/20/52.png",
+        "score": "TBA",
+        "overs": ""
+      },
+      "recentBalls": [],
+      "currentInnings": {
+        "inningsNumber": 1,
+        "teamName": "Adelaide Strikers",
+        "teamShort": "AS",
+        "score": "0/0",
+        "runs": null,
+        "wickets": null,
+        "overs": "0.0",
+        "runRate": null,
+        "batters": [],
+        "bowlers": [],
+        "fallOfWickets": [],
+        "partnerships": [],
+        "yetToBat": []
+      },
+      "commentary": [],
+      "lastUpdated": "2026-12-27T05:45:41.976Z"
+    },
+    {
+      "id": "sm-70834",
+      "matchId": "sm-70834",
+      "provider": "sportmonks",
+      "providerMatchId": "70834",
+      "tournament": "Big Bash League",
+      "category": "Franchise",
+      "title": "38th Match • Melbourne Cricket Ground",
+      "matchType": "T20",
+      "date": "2027-01-16",
+      "venue": "Melbourne Cricket Ground",
+      "city": "Jolimont,  Melbourne, Victoria",
+      "country": null,
+      "status": "UPCOMING",
+      "startTime": "2027-01-16T08:15:00.000000Z",
+      "homeTeam": {
+        "name": "Melbourne Renegades",
+        "shortName": "MR",
+        "score": null,
+        "wickets": null,
+        "overs": null,
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/18/50.png"
+      },
+      "awayTeam": {
+        "name": "Melbourne Stars",
+        "shortName": "MLS",
+        "score": null,
+        "wickets": null,
+        "overs": null,
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/19/51.png"
+      },
+      "target": null,
+      "requiredRuns": null,
+      "requiredBalls": null,
+      "runRate": null,
+      "result": null,
+      "winner": null,
+      "tossWinner": null,
+      "tossDecision": null,
+      "playerOfMatch": null,
+      "statusText": "Starts Sat, 16 Jan 2027 08:15:00 GMT",
+      "sources": [
+        {
+          "title": "Sportmonks Cricket API",
+          "url": "https://www.sportmonks.com/cricket-api/"
+        }
+      ],
+      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
+      "ballByBallSupported": false,
+      "teamA": {
+        "name": "Melbourne Renegades",
+        "shortName": "MR",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/18/50.png",
+        "score": "TBA",
+        "overs": ""
+      },
+      "teamB": {
+        "name": "Melbourne Stars",
+        "shortName": "MLS",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/19/51.png",
+        "score": "TBA",
+        "overs": ""
+      },
+      "recentBalls": [],
+      "currentInnings": {
+        "inningsNumber": 1,
+        "teamName": "Melbourne Renegades",
+        "teamShort": "MR",
+        "score": "0/0",
+        "runs": null,
+        "wickets": null,
+        "overs": "0.0",
+        "runRate": null,
+        "batters": [],
+        "bowlers": [],
+        "fallOfWickets": [],
+        "partnerships": [],
+        "yetToBat": []
+      },
+      "commentary": [],
+      "lastUpdated": "2026-12-27T05:45:41.976Z"
+    },
+    {
+      "id": "sm-70809",
+      "matchId": "sm-70809",
+      "provider": "sportmonks",
+      "providerMatchId": "70809",
+      "tournament": "Big Bash League",
+      "category": "Franchise",
+      "title": "13th Match • Perth Stadium",
+      "matchType": "T20",
+      "date": "2026-12-26",
+      "venue": "Perth Stadium",
+      "city": "Perth, Western Australia",
+      "country": null,
+      "status": "RECENT",
+      "startTime": "2026-12-26T10:15:00.000000Z",
+      "homeTeam": {
+        "name": "Perth Scorchers",
+        "shortName": "PS",
+        "score": "148/8",
+        "wickets": 8,
+        "overs": "20",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/20/52.png"
+      },
+      "awayTeam": {
+        "name": "Melbourne Stars",
+        "shortName": "MLS",
+        "score": "179/9",
+        "wickets": 9,
+        "overs": "20",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/19/51.png"
+      },
+      "target": null,
+      "requiredRuns": null,
+      "requiredBalls": null,
+      "runRate": 7.4,
+      "result": "Melbourne Stars won by 31 runs",
+      "winner": "Melbourne Stars",
+      "tossWinner": "Perth Scorchers",
+      "tossDecision": "bowl",
+      "playerOfMatch": "Peter Siddle",
+      "statusText": "Melbourne Stars won by 31 runs",
+      "sources": [
+        {
+          "title": "Sportmonks Cricket API",
+          "url": "https://www.sportmonks.com/cricket-api/"
+        }
+      ],
+      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
+      "ballByBallSupported": false,
+      "teamA": {
+        "name": "Perth Scorchers",
+        "shortName": "PS",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/20/52.png",
+        "score": "148/8",
+        "overs": "20"
+      },
+      "teamB": {
+        "name": "Melbourne Stars",
+        "shortName": "MLS",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/19/51.png",
+        "score": "179/9",
+        "overs": "20"
+      },
+      "crr": 7.4,
+      "recentBalls": [],
+      "currentInnings": {
+        "inningsNumber": 2,
+        "teamName": "Perth Scorchers",
+        "teamShort": "PS",
+        "score": "148/8",
+        "runs": 148,
+        "wickets": 8,
+        "overs": "20",
+        "runRate": 7.4,
+        "batters": [],
+        "bowlers": [],
+        "fallOfWickets": [],
+        "partnerships": [],
+        "yetToBat": [],
+        "extras": {
+          "wides": 3,
+          "noBalls": 0,
+          "byes": 0,
+          "legByes": 2,
+          "penalty": 0,
+          "total": 5,
+          "details": "b 0, lb 2, w 3, nb 0, p 0"
+        }
+      },
+      "commentary": [],
+      "innings": [
+        {
+          "inningsNumber": 1,
+          "teamName": "Melbourne Stars",
+          "teamShort": "MLS",
+          "score": "179/9",
+          "runs": 179,
+          "wickets": 9,
+          "overs": "20",
+          "runRate": 8.95,
+          "batters": [],
+          "bowlers": [],
+          "fallOfWickets": [],
+          "partnerships": [],
+          "yetToBat": [],
+          "extras": {
+            "wides": 3,
+            "noBalls": 0,
+            "byes": 0,
+            "legByes": 2,
+            "penalty": 0,
+            "total": 5,
+            "details": "b 0, lb 2, w 3, nb 0, p 0"
+          }
+        },
+        {
+          "inningsNumber": 2,
+          "teamName": "Perth Scorchers",
+          "teamShort": "PS",
+          "score": "148/8",
+          "runs": 148,
+          "wickets": 8,
+          "overs": "20",
+          "runRate": 7.4,
+          "batters": [],
+          "bowlers": [],
+          "fallOfWickets": [],
+          "partnerships": [],
+          "yetToBat": [],
+          "extras": {
+            "wides": 3,
+            "noBalls": 0,
+            "byes": 0,
+            "legByes": 2,
+            "penalty": 0,
+            "total": 5,
+            "details": "b 0, lb 2, w 3, nb 0, p 0"
+          }
+        }
+      ],
+      "lastUpdated": "2026-12-27T05:45:41.981Z",
+      "toss": "Perth Scorchers won the toss and elected to bowl",
+      "matchSummary": "Melbourne Stars won by 31 runs"
+    },
+    {
+      "id": "sm-70808",
+      "matchId": "sm-70808",
+      "provider": "sportmonks",
+      "providerMatchId": "70808",
+      "tournament": "Big Bash League",
+      "category": "Franchise",
+      "title": "12th Match • Sydney Cricket Ground",
+      "matchType": "T20",
+      "date": "2026-12-26",
+      "venue": "Sydney Cricket Ground",
+      "city": "Moore Park,  Sydney, New South Wales",
+      "country": null,
+      "status": "RECENT",
+      "startTime": "2026-12-26T07:05:00.000000Z",
+      "homeTeam": {
+        "name": "Sydney Sixers",
+        "shortName": "SS",
+        "score": "169/7",
+        "wickets": 7,
+        "overs": "20",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/21/53.png"
+      },
+      "awayTeam": {
+        "name": "Brisbane Heat",
+        "shortName": "BH",
+        "score": "142/6",
+        "wickets": 6,
+        "overs": "20",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/16/48.png"
+      },
+      "target": null,
+      "requiredRuns": null,
+      "requiredBalls": null,
+      "runRate": 7.1,
+      "result": "Sydney Sixers won by 27 runs",
+      "winner": "Sydney Sixers",
+      "tossWinner": "Sydney Sixers",
+      "tossDecision": "bat",
+      "playerOfMatch": "Joel Davies",
+      "statusText": "Sydney Sixers won by 27 runs",
+      "sources": [
+        {
+          "title": "Sportmonks Cricket API",
+          "url": "https://www.sportmonks.com/cricket-api/"
+        }
+      ],
+      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
+      "ballByBallSupported": false,
+      "teamA": {
+        "name": "Sydney Sixers",
+        "shortName": "SS",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/21/53.png",
+        "score": "169/7",
+        "overs": "20"
+      },
+      "teamB": {
+        "name": "Brisbane Heat",
+        "shortName": "BH",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/16/48.png",
+        "score": "142/6",
+        "overs": "20"
+      },
+      "crr": 7.1,
+      "recentBalls": [],
+      "currentInnings": {
+        "inningsNumber": 2,
+        "teamName": "Brisbane Heat",
+        "teamShort": "BH",
+        "score": "142/6",
+        "runs": 142,
+        "wickets": 6,
+        "overs": "20",
+        "runRate": 7.1,
+        "batters": [],
+        "bowlers": [],
+        "fallOfWickets": [],
+        "partnerships": [],
+        "yetToBat": [],
+        "extras": {
+          "wides": 5,
+          "noBalls": 0,
+          "byes": 0,
+          "legByes": 3,
+          "penalty": 0,
+          "total": 8,
+          "details": "b 0, lb 3, w 5, nb 0, p 0"
+        }
+      },
+      "commentary": [],
+      "innings": [
+        {
+          "inningsNumber": 1,
+          "teamName": "Sydney Sixers",
+          "teamShort": "SS",
+          "score": "169/7",
+          "runs": 169,
+          "wickets": 7,
+          "overs": "20",
+          "runRate": 8.45,
+          "batters": [],
+          "bowlers": [],
+          "fallOfWickets": [],
+          "partnerships": [],
+          "yetToBat": [],
+          "extras": {
+            "wides": 8,
+            "noBalls": 1,
+            "byes": 1,
+            "legByes": 3,
+            "penalty": 0,
+            "total": 13,
+            "details": "b 1, lb 3, w 8, nb 1, p 0"
+          }
+        },
+        {
+          "inningsNumber": 2,
+          "teamName": "Brisbane Heat",
+          "teamShort": "BH",
+          "score": "142/6",
+          "runs": 142,
+          "wickets": 6,
+          "overs": "20",
+          "runRate": 7.1,
+          "batters": [],
+          "bowlers": [],
+          "fallOfWickets": [],
+          "partnerships": [],
+          "yetToBat": [],
+          "extras": {
+            "wides": 5,
+            "noBalls": 0,
+            "byes": 0,
+            "legByes": 3,
+            "penalty": 0,
+            "total": 8,
+            "details": "b 0, lb 3, w 5, nb 0, p 0"
+          }
+        }
+      ],
+      "lastUpdated": "2026-12-27T05:45:41.981Z",
+      "toss": "Sydney Sixers won the toss and elected to bat",
+      "matchSummary": "Sydney Sixers won by 27 runs"
+    },
+    {
+      "id": "sm-71111",
+      "matchId": "sm-71111",
+      "provider": "sportmonks",
+      "providerMatchId": "71111",
+      "tournament": "Twenty20 International",
+      "category": "International",
+      "title": "2nd T20I • Barabati Stadium",
+      "matchType": "T20I",
+      "date": "2026-12-24",
+      "venue": "Barabati Stadium",
+      "city": "Cuttack",
+      "country": null,
+      "status": "RECENT",
+      "startTime": "2026-12-24T13:30:00.000000Z",
+      "homeTeam": {
+        "name": "India",
+        "shortName": "IND",
+        "score": "191/8",
+        "wickets": 8,
+        "overs": "20",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/10/10.png"
+      },
+      "awayTeam": {
+        "name": "Sri Lanka",
+        "shortName": "SL",
+        "score": "161/7",
+        "wickets": 7,
+        "overs": "20",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/7/39.png"
+      },
+      "target": null,
+      "requiredRuns": null,
+      "requiredBalls": null,
+      "runRate": 8.05,
+      "result": "India won by 30 runs",
+      "winner": "India",
+      "tossWinner": "Sri Lanka",
+      "tossDecision": "bowl",
+      "playerOfMatch": "Ishan Kishan",
+      "statusText": "India won by 30 runs",
+      "sources": [
+        {
+          "title": "Sportmonks Cricket API",
+          "url": "https://www.sportmonks.com/cricket-api/"
+        }
+      ],
+      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
+      "ballByBallSupported": false,
+      "teamA": {
+        "name": "India",
+        "shortName": "IND",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/10/10.png",
+        "score": "191/8",
+        "overs": "20"
+      },
+      "teamB": {
+        "name": "Sri Lanka",
+        "shortName": "SL",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/7/39.png",
+        "score": "161/7",
+        "overs": "20"
+      },
+      "crr": 8.05,
+      "recentBalls": [],
+      "currentInnings": {
+        "inningsNumber": 2,
+        "teamName": "Sri Lanka",
+        "teamShort": "SL",
+        "score": "161/7",
+        "runs": 161,
+        "wickets": 7,
+        "overs": "20",
+        "runRate": 8.05,
+        "batters": [],
+        "bowlers": [],
+        "fallOfWickets": [],
+        "partnerships": [],
+        "yetToBat": [],
+        "extras": {
+          "wides": 6,
+          "noBalls": 0,
+          "byes": 1,
+          "legByes": 0,
+          "penalty": 0,
+          "total": 7,
+          "details": "b 1, lb 0, w 6, nb 0, p 0"
+        }
+      },
+      "commentary": [],
+      "innings": [
+        {
+          "inningsNumber": 1,
+          "teamName": "India",
+          "teamShort": "IND",
+          "score": "191/8",
+          "runs": 191,
+          "wickets": 8,
+          "overs": "20",
+          "runRate": 9.55,
+          "batters": [],
+          "bowlers": [],
+          "fallOfWickets": [],
+          "partnerships": [],
+          "yetToBat": [],
+          "extras": {
+            "wides": 6,
+            "noBalls": 0,
+            "byes": 0,
+            "legByes": 2,
+            "penalty": 0,
+            "total": 8,
+            "details": "b 0, lb 2, w 6, nb 0, p 0"
+          }
+        },
+        {
+          "inningsNumber": 2,
+          "teamName": "Sri Lanka",
+          "teamShort": "SL",
+          "score": "161/7",
+          "runs": 161,
+          "wickets": 7,
+          "overs": "20",
+          "runRate": 8.05,
+          "batters": [],
+          "bowlers": [],
+          "fallOfWickets": [],
+          "partnerships": [],
+          "yetToBat": [],
+          "extras": {
+            "wides": 6,
+            "noBalls": 0,
+            "byes": 1,
+            "legByes": 0,
+            "penalty": 0,
+            "total": 7,
+            "details": "b 1, lb 0, w 6, nb 0, p 0"
+          }
+        }
+      ],
+      "lastUpdated": "2026-12-27T05:45:41.982Z",
+      "toss": "Sri Lanka won the toss and elected to bowl",
+      "matchSummary": "India won by 30 runs"
+    },
+    {
+      "id": "sm-70807",
+      "matchId": "sm-70807",
+      "provider": "sportmonks",
+      "providerMatchId": "70807",
+      "tournament": "Big Bash League",
+      "category": "Franchise",
+      "title": "11th Match • Junction Oval",
+      "matchType": "T20",
+      "date": "2026-12-24",
+      "venue": "Junction Oval",
+      "city": "Melbourne",
+      "country": null,
+      "status": "RECENT",
+      "startTime": "2026-12-24T08:15:00.000000Z",
+      "homeTeam": {
+        "name": "Melbourne Renegades",
+        "shortName": "MR",
+        "score": "134/4",
+        "wickets": 4,
+        "overs": "14.3",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/18/50.png"
+      },
+      "awayTeam": {
+        "name": "Hobart Hurricanes",
+        "shortName": "HH",
+        "score": "153/8",
+        "wickets": 8,
+        "overs": "20",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/17/49.png"
+      },
+      "target": null,
+      "requiredRuns": null,
+      "requiredBalls": null,
+      "runRate": 9.24,
+      "result": "Melbourne Renegades won by 6 wickets (with 9 balls remaining) DLS Method",
+      "winner": "Melbourne Renegades",
+      "tossWinner": "Melbourne Renegades",
+      "tossDecision": "bowl",
+      "playerOfMatch": "Matt Hennig",
+      "statusText": "Melbourne Renegades won by 6 wickets (with 9 balls remaining) DLS Method",
+      "sources": [
+        {
+          "title": "Sportmonks Cricket API",
+          "url": "https://www.sportmonks.com/cricket-api/"
+        }
+      ],
+      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
+      "ballByBallSupported": false,
+      "teamA": {
+        "name": "Melbourne Renegades",
+        "shortName": "MR",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/18/50.png",
+        "score": "134/4",
+        "overs": "14.3"
+      },
+      "teamB": {
+        "name": "Hobart Hurricanes",
+        "shortName": "HH",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/17/49.png",
+        "score": "153/8",
+        "overs": "20"
+      },
+      "crr": 9.24,
+      "recentBalls": [],
+      "currentInnings": {
+        "inningsNumber": 2,
+        "teamName": "Melbourne Renegades",
+        "teamShort": "MR",
+        "score": "134/4",
+        "runs": 134,
+        "wickets": 4,
+        "overs": "14.3",
+        "runRate": 9.24,
+        "batters": [],
+        "bowlers": [],
+        "fallOfWickets": [],
+        "partnerships": [],
+        "yetToBat": [],
+        "extras": {
+          "wides": 3,
+          "noBalls": 0,
+          "byes": 0,
+          "legByes": 1,
+          "penalty": 0,
+          "total": 4,
+          "details": "b 0, lb 1, w 3, nb 0, p 0"
+        }
+      },
+      "commentary": [],
+      "innings": [
+        {
+          "inningsNumber": 1,
+          "teamName": "Hobart Hurricanes",
+          "teamShort": "HH",
+          "score": "153/8",
+          "runs": 153,
+          "wickets": 8,
+          "overs": "20",
+          "runRate": 7.65,
+          "batters": [],
+          "bowlers": [],
+          "fallOfWickets": [],
+          "partnerships": [],
+          "yetToBat": [],
+          "extras": {
+            "wides": 4,
+            "noBalls": 0,
+            "byes": 1,
+            "legByes": 4,
+            "penalty": 0,
+            "total": 9,
+            "details": "b 1, lb 4, w 4, nb 0, p 0"
+          }
+        },
+        {
+          "inningsNumber": 2,
+          "teamName": "Melbourne Renegades",
+          "teamShort": "MR",
+          "score": "134/4",
+          "runs": 134,
+          "wickets": 4,
+          "overs": "14.3",
+          "runRate": 9.24,
+          "batters": [],
+          "bowlers": [],
+          "fallOfWickets": [],
+          "partnerships": [],
+          "yetToBat": [],
+          "extras": {
+            "wides": 3,
+            "noBalls": 0,
+            "byes": 0,
+            "legByes": 1,
+            "penalty": 0,
+            "total": 4,
+            "details": "b 0, lb 1, w 3, nb 0, p 0"
+          }
+        }
+      ],
+      "lastUpdated": "2026-12-27T05:45:41.982Z",
+      "toss": "Melbourne Renegades won the toss and elected to bowl",
+      "matchSummary": "Melbourne Renegades won by 6 wickets (with 9 balls remaining) DLS Method"
+    },
+    {
+      "id": "sm-70806",
+      "matchId": "sm-70806",
+      "provider": "sportmonks",
+      "providerMatchId": "70806",
+      "tournament": "Big Bash League",
+      "category": "Franchise",
+      "title": "10th Match • Adelaide Oval",
+      "matchType": "T20",
+      "date": "2026-12-23",
+      "venue": "Adelaide Oval",
+      "city": "Adelaide",
+      "country": null,
+      "status": "RECENT",
+      "startTime": "2026-12-23T08:15:00.000000Z",
+      "homeTeam": {
+        "name": "Adelaide Strikers",
+        "shortName": "AS",
+        "score": "135/6",
+        "wickets": 6,
+        "overs": "17.4",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/15/47.png"
+      },
+      "awayTeam": {
+        "name": "Sydney Thunder",
+        "shortName": "SYT",
+        "score": "133/9",
+        "wickets": 9,
+        "overs": "20",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/22/54.png"
+      },
+      "target": null,
+      "requiredRuns": null,
+      "requiredBalls": null,
+      "runRate": 7.64,
+      "result": "Adelaide Strikers won by 4 wickets (with 14 balls remaining)",
+      "winner": "Adelaide Strikers",
+      "tossWinner": "Adelaide Strikers",
+      "tossDecision": "bowl",
+      "playerOfMatch": "Liam Scott",
+      "statusText": "Adelaide Strikers won by 4 wickets (with 14 balls remaining)",
+      "sources": [
+        {
+          "title": "Sportmonks Cricket API",
+          "url": "https://www.sportmonks.com/cricket-api/"
+        }
+      ],
+      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
+      "ballByBallSupported": false,
+      "teamA": {
+        "name": "Adelaide Strikers",
+        "shortName": "AS",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/15/47.png",
+        "score": "135/6",
+        "overs": "17.4"
+      },
+      "teamB": {
+        "name": "Sydney Thunder",
+        "shortName": "SYT",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/22/54.png",
+        "score": "133/9",
+        "overs": "20"
+      },
+      "crr": 7.64,
+      "recentBalls": [],
+      "currentInnings": {
+        "inningsNumber": 2,
+        "teamName": "Adelaide Strikers",
+        "teamShort": "AS",
+        "score": "135/6",
+        "runs": 135,
+        "wickets": 6,
+        "overs": "17.4",
+        "runRate": 7.64,
+        "batters": [],
+        "bowlers": [],
+        "fallOfWickets": [],
+        "partnerships": [],
+        "yetToBat": [],
+        "extras": {
+          "wides": 7,
+          "noBalls": 1,
+          "byes": 1,
+          "legByes": 3,
+          "penalty": 0,
+          "total": 12,
+          "details": "b 1, lb 3, w 7, nb 1, p 0"
+        }
+      },
+      "commentary": [],
+      "innings": [
+        {
+          "inningsNumber": 1,
+          "teamName": "Sydney Thunder",
+          "teamShort": "SYT",
+          "score": "133/9",
+          "runs": 133,
+          "wickets": 9,
+          "overs": "20",
+          "runRate": 6.65,
+          "batters": [],
+          "bowlers": [],
+          "fallOfWickets": [],
+          "partnerships": [],
+          "yetToBat": [],
+          "extras": {
+            "wides": 5,
+            "noBalls": 0,
+            "byes": 0,
+            "legByes": 3,
+            "penalty": 0,
+            "total": 8,
+            "details": "b 0, lb 3, w 5, nb 0, p 0"
+          }
+        },
+        {
+          "inningsNumber": 2,
+          "teamName": "Adelaide Strikers",
+          "teamShort": "AS",
+          "score": "135/6",
+          "runs": 135,
+          "wickets": 6,
+          "overs": "17.4",
+          "runRate": 7.64,
+          "batters": [],
+          "bowlers": [],
+          "fallOfWickets": [],
+          "partnerships": [],
+          "yetToBat": [],
+          "extras": {
+            "wides": 7,
+            "noBalls": 1,
+            "byes": 1,
+            "legByes": 3,
+            "penalty": 0,
+            "total": 12,
+            "details": "b 1, lb 3, w 7, nb 1, p 0"
+          }
+        }
+      ],
+      "lastUpdated": "2026-12-27T05:45:41.982Z",
+      "toss": "Adelaide Strikers won the toss and elected to bowl",
+      "matchSummary": "Adelaide Strikers won by 4 wickets (with 14 balls remaining)"
+    },
+    {
+      "id": "sm-71110",
+      "matchId": "sm-71110",
+      "provider": "sportmonks",
+      "providerMatchId": "71110",
+      "tournament": "Twenty20 International",
+      "category": "International",
+      "title": "1st T20I • Niranjan Shah Stadium C",
+      "matchType": "T20I",
+      "date": "2026-12-22",
+      "venue": "Niranjan Shah Stadium C",
+      "city": "Rajkot",
+      "country": null,
+      "status": "RECENT",
+      "startTime": "2026-12-22T13:30:00.000000Z",
+      "homeTeam": {
+        "name": "India",
+        "shortName": "IND",
+        "score": "169/5",
+        "wickets": 5,
+        "overs": "16.3",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/10/10.png"
+      },
+      "awayTeam": {
+        "name": "Sri Lanka",
+        "shortName": "SL",
+        "score": "168/8",
+        "wickets": 8,
+        "overs": "20",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/7/39.png"
+      },
+      "target": null,
+      "requiredRuns": null,
+      "requiredBalls": null,
+      "runRate": 10.24,
+      "result": "India won by 5 wickets (with 21 balls remaining)",
+      "winner": "India",
+      "tossWinner": "India",
+      "tossDecision": "bowl",
+      "playerOfMatch": "Axar Patel",
+      "statusText": "India won by 5 wickets (with 21 balls remaining)",
+      "sources": [
+        {
+          "title": "Sportmonks Cricket API",
+          "url": "https://www.sportmonks.com/cricket-api/"
+        }
+      ],
+      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
+      "ballByBallSupported": false,
+      "teamA": {
+        "name": "India",
+        "shortName": "IND",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/10/10.png",
+        "score": "169/5",
+        "overs": "16.3"
+      },
+      "teamB": {
+        "name": "Sri Lanka",
+        "shortName": "SL",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/7/39.png",
+        "score": "168/8",
+        "overs": "20"
+      },
+      "crr": 10.24,
+      "recentBalls": [],
+      "currentInnings": {
+        "inningsNumber": 2,
+        "teamName": "India",
+        "teamShort": "IND",
+        "score": "169/5",
+        "runs": 169,
+        "wickets": 5,
+        "overs": "16.3",
+        "runRate": 10.24,
+        "batters": [],
+        "bowlers": [],
+        "fallOfWickets": [],
+        "partnerships": [],
+        "yetToBat": [],
+        "extras": {
+          "wides": 4,
+          "noBalls": 0,
+          "byes": 0,
+          "legByes": 0,
+          "penalty": 0,
+          "total": 4,
+          "details": "b 0, lb 0, w 4, nb 0, p 0"
+        }
+      },
+      "commentary": [],
+      "innings": [
+        {
+          "inningsNumber": 1,
+          "teamName": "Sri Lanka",
+          "teamShort": "SL",
+          "score": "168/8",
+          "runs": 168,
+          "wickets": 8,
+          "overs": "20",
+          "runRate": 8.4,
+          "batters": [],
+          "bowlers": [],
+          "fallOfWickets": [],
+          "partnerships": [],
+          "yetToBat": [],
+          "extras": {
+            "wides": 0,
+            "noBalls": 0,
+            "byes": 2,
+            "legByes": 1,
+            "penalty": 0,
+            "total": 3,
+            "details": "b 2, lb 1, w 0, nb 0, p 0"
+          }
+        },
+        {
+          "inningsNumber": 2,
+          "teamName": "India",
+          "teamShort": "IND",
+          "score": "169/5",
+          "runs": 169,
+          "wickets": 5,
+          "overs": "16.3",
+          "runRate": 10.24,
+          "batters": [],
+          "bowlers": [],
+          "fallOfWickets": [],
+          "partnerships": [],
+          "yetToBat": [],
+          "extras": {
+            "wides": 4,
+            "noBalls": 0,
+            "byes": 0,
+            "legByes": 0,
+            "penalty": 0,
+            "total": 4,
+            "details": "b 0, lb 0, w 4, nb 0, p 0"
+          }
+        }
+      ],
+      "lastUpdated": "2026-12-27T05:45:41.983Z",
+      "toss": "India won the toss and elected to bowl",
+      "matchSummary": "India won by 5 wickets (with 21 balls remaining)"
+    },
+    {
+      "id": "sm-70805",
+      "matchId": "sm-70805",
+      "provider": "sportmonks",
+      "providerMatchId": "70805",
+      "tournament": "Big Bash League",
+      "category": "Franchise",
+      "title": "9th Match • Sydney Cricket Ground",
+      "matchType": "T20",
+      "date": "2026-12-22",
+      "venue": "Sydney Cricket Ground",
+      "city": "Moore Park,  Sydney, New South Wales",
+      "country": null,
+      "status": "RECENT",
+      "startTime": "2026-12-22T08:15:00.000000Z",
+      "homeTeam": {
+        "name": "Sydney Sixers",
+        "shortName": "SS",
+        "score": "203/8",
+        "wickets": 8,
+        "overs": "20",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/21/53.png"
+      },
+      "awayTeam": {
+        "name": "Melbourne Renegades",
+        "shortName": "MR",
+        "score": "228/9",
+        "wickets": 9,
+        "overs": "20",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/18/50.png"
+      },
+      "target": null,
+      "requiredRuns": null,
+      "requiredBalls": null,
+      "runRate": 10.15,
+      "result": "Melbourne Renegades won by 25 runs",
+      "winner": "Melbourne Renegades",
+      "tossWinner": "Sydney Sixers",
+      "tossDecision": "bowl",
+      "playerOfMatch": "Jake Fraser-McGurk",
+      "statusText": "Melbourne Renegades won by 25 runs",
+      "sources": [
+        {
+          "title": "Sportmonks Cricket API",
+          "url": "https://www.sportmonks.com/cricket-api/"
+        }
+      ],
+      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
+      "ballByBallSupported": false,
+      "teamA": {
+        "name": "Sydney Sixers",
+        "shortName": "SS",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/21/53.png",
+        "score": "203/8",
+        "overs": "20"
+      },
+      "teamB": {
+        "name": "Melbourne Renegades",
+        "shortName": "MR",
+        "logo": "https://cdn.sportmonks.com/images/cricket/teams/18/50.png",
+        "score": "228/9",
+        "overs": "20"
+      },
+      "crr": 10.15,
+      "recentBalls": [],
+      "currentInnings": {
+        "inningsNumber": 2,
+        "teamName": "Sydney Sixers",
+        "teamShort": "SS",
+        "score": "203/8",
+        "runs": 203,
+        "wickets": 8,
+        "overs": "20",
+        "runRate": 10.15,
+        "batters": [],
+        "bowlers": [],
+        "fallOfWickets": [],
+        "partnerships": [],
+        "yetToBat": [],
+        "extras": {
+          "wides": 4,
+          "noBalls": 0,
+          "byes": 1,
+          "legByes": 1,
+          "penalty": 0,
+          "total": 6,
+          "details": "b 1, lb 1, w 4, nb 0, p 0"
+        }
+      },
+      "commentary": [],
+      "innings": [
+        {
+          "inningsNumber": 1,
+          "teamName": "Melbourne Renegades",
+          "teamShort": "MR",
+          "score": "228/9",
+          "runs": 228,
+          "wickets": 9,
+          "overs": "20",
+          "runRate": 11.4,
+          "batters": [],
+          "bowlers": [],
+          "fallOfWickets": [],
+          "partnerships": [],
+          "yetToBat": [],
+          "extras": {
+            "wides": 7,
+            "noBalls": 0,
+            "byes": 1,
+            "legByes": 1,
+            "penalty": 0,
+            "total": 9,
+            "details": "b 1, lb 1, w 7, nb 0, p 0"
+          }
+        },
+        {
+          "inningsNumber": 2,
+          "teamName": "Sydney Sixers",
+          "teamShort": "SS",
+          "score": "203/8",
+          "runs": 203,
+          "wickets": 8,
+          "overs": "20",
+          "runRate": 10.15,
+          "batters": [],
+          "bowlers": [],
+          "fallOfWickets": [],
+          "partnerships": [],
+          "yetToBat": [],
+          "extras": {
+            "wides": 4,
+            "noBalls": 0,
+            "byes": 1,
+            "legByes": 1,
+            "penalty": 0,
+            "total": 6,
+            "details": "b 1, lb 1, w 4, nb 0, p 0"
+          }
+        }
+      ],
+      "lastUpdated": "2026-12-27T05:45:41.983Z",
+      "toss": "Sydney Sixers won the toss and elected to bowl",
+      "matchSummary": "Melbourne Renegades won by 25 runs"
     },
     {
       "id": "sm-70804",
@@ -2394,7 +3282,7 @@
           }
         }
       ],
-      "lastUpdated": "2026-12-22T10:00:38.605Z",
+      "lastUpdated": "2026-12-27T05:45:41.983Z",
       "toss": "Brisbane Heat won the toss and elected to bowl",
       "matchSummary": "Brisbane Heat won by 5 wickets (with 11 balls remaining)"
     },
@@ -2538,7 +3426,7 @@
           }
         }
       ],
-      "lastUpdated": "2026-12-22T10:00:38.605Z",
+      "lastUpdated": "2026-12-27T05:45:41.983Z",
       "toss": "Perth Scorchers won the toss and elected to bowl",
       "matchSummary": "Perth Scorchers won by 6 wickets (with 36 balls remaining)"
     },
@@ -2682,7 +3570,7 @@
           }
         }
       ],
-      "lastUpdated": "2026-12-22T10:00:38.605Z",
+      "lastUpdated": "2026-12-27T05:45:41.984Z",
       "toss": "Sydney Sixers won the toss and elected to bowl",
       "matchSummary": "Sydney Thunder won by 5 runs (DLS method)"
     },
@@ -2826,7 +3714,7 @@
           }
         }
       ],
-      "lastUpdated": "2026-12-22T10:00:38.605Z",
+      "lastUpdated": "2026-12-27T05:45:41.984Z",
       "toss": "Melbourne Stars won the toss and elected to bowl",
       "matchSummary": "Melbourne Stars won by 5 wickets (with 4 balls remaining)"
     },
@@ -2970,7 +3858,7 @@
           }
         }
       ],
-      "lastUpdated": "2026-12-22T10:00:38.605Z",
+      "lastUpdated": "2026-12-27T05:45:41.984Z",
       "toss": "Brisbane Heat won the toss and elected to bowl",
       "matchSummary": "Brisbane Heat won by 5 wickets (with 4 balls remaining)"
     },
@@ -3114,7 +4002,7 @@
           }
         }
       ],
-      "lastUpdated": "2026-12-22T10:00:38.605Z",
+      "lastUpdated": "2026-12-27T05:45:41.984Z",
       "toss": "Sydney Thunder won the toss and elected to bowl",
       "matchSummary": "Adelaide Strikers won by 18 runs"
     },
@@ -3258,7 +4146,7 @@
           }
         }
       ],
-      "lastUpdated": "2026-12-22T10:00:38.605Z",
+      "lastUpdated": "2026-12-27T05:45:41.984Z",
       "toss": "Brisbane Heat won the toss and elected to bowl",
       "matchSummary": "Sydney Sixers won by 56 runs"
     },
@@ -3378,417 +4266,9 @@
           }
         }
       ],
-      "lastUpdated": "2026-12-22T10:00:38.605Z",
+      "lastUpdated": "2026-12-27T05:45:41.984Z",
       "toss": "South Africa won the toss and elected to bowl",
       "matchSummary": "No result"
-    },
-    {
-      "id": "sm-71040",
-      "matchId": "sm-71040",
-      "provider": "sportmonks",
-      "providerMatchId": "71040",
-      "tournament": "Twenty20 International",
-      "category": "International",
-      "title": "2nd T20I • Willowmoore Park",
-      "matchType": "T20I",
-      "date": "2026-12-12",
-      "venue": "Willowmoore Park",
-      "city": "Benoni",
-      "country": null,
-      "status": "RECENT",
-      "startTime": "2026-12-12T16:00:00.000000Z",
-      "homeTeam": {
-        "name": "South Africa",
-        "shortName": "SA",
-        "score": "215/4",
-        "wickets": 4,
-        "overs": "20",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/8/40.png"
-      },
-      "awayTeam": {
-        "name": "Bangladesh",
-        "shortName": "BAN",
-        "score": null,
-        "wickets": null,
-        "overs": null,
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/5/37.png"
-      },
-      "target": null,
-      "requiredRuns": null,
-      "requiredBalls": null,
-      "runRate": 10.75,
-      "result": "No result",
-      "winner": null,
-      "tossWinner": "Bangladesh",
-      "tossDecision": "bowl",
-      "playerOfMatch": null,
-      "statusText": "No result",
-      "sources": [
-        {
-          "title": "Sportmonks Cricket API",
-          "url": "https://www.sportmonks.com/cricket-api/"
-        }
-      ],
-      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
-      "ballByBallSupported": false,
-      "teamA": {
-        "name": "South Africa",
-        "shortName": "SA",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/8/40.png",
-        "score": "215/4",
-        "overs": "20"
-      },
-      "teamB": {
-        "name": "Bangladesh",
-        "shortName": "BAN",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/5/37.png",
-        "score": "Yet to bat",
-        "overs": ""
-      },
-      "crr": 10.75,
-      "recentBalls": [],
-      "currentInnings": {
-        "inningsNumber": 1,
-        "teamName": "South Africa",
-        "teamShort": "SA",
-        "score": "215/4",
-        "runs": 215,
-        "wickets": 4,
-        "overs": "20",
-        "runRate": 10.75,
-        "batters": [],
-        "bowlers": [],
-        "fallOfWickets": [],
-        "partnerships": [],
-        "yetToBat": [],
-        "extras": {
-          "wides": 10,
-          "noBalls": 0,
-          "byes": 1,
-          "legByes": 2,
-          "penalty": 0,
-          "total": 13,
-          "details": "b 1, lb 2, w 10, nb 0, p 0"
-        }
-      },
-      "commentary": [],
-      "innings": [
-        {
-          "inningsNumber": 1,
-          "teamName": "South Africa",
-          "teamShort": "SA",
-          "score": "215/4",
-          "runs": 215,
-          "wickets": 4,
-          "overs": "20",
-          "runRate": 10.75,
-          "batters": [],
-          "bowlers": [],
-          "fallOfWickets": [],
-          "partnerships": [],
-          "yetToBat": [],
-          "extras": {
-            "wides": 10,
-            "noBalls": 0,
-            "byes": 1,
-            "legByes": 2,
-            "penalty": 0,
-            "total": 13,
-            "details": "b 1, lb 2, w 10, nb 0, p 0"
-          }
-        }
-      ],
-      "lastUpdated": "2026-12-22T10:00:38.605Z",
-      "toss": "Bangladesh won the toss and elected to bowl",
-      "matchSummary": "No result"
-    },
-    {
-      "id": "sm-70797",
-      "matchId": "sm-70797",
-      "provider": "sportmonks",
-      "providerMatchId": "70797",
-      "tournament": "Big Bash League",
-      "category": "Franchise",
-      "title": "1st Match • MA Chidambaram Stadium",
-      "matchType": "T20",
-      "date": "2026-12-12",
-      "venue": "MA Chidambaram Stadium",
-      "city": "Chennai",
-      "country": null,
-      "status": "RECENT",
-      "startTime": "2026-12-12T09:50:00.000000Z",
-      "homeTeam": {
-        "name": "Melbourne Renegades",
-        "shortName": "MR",
-        "score": "163/6",
-        "wickets": 6,
-        "overs": "20",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/18/50.png"
-      },
-      "awayTeam": {
-        "name": "Perth Scorchers",
-        "shortName": "PS",
-        "score": "164/6",
-        "wickets": 6,
-        "overs": "17.3",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/20/52.png"
-      },
-      "target": null,
-      "requiredRuns": null,
-      "requiredBalls": null,
-      "runRate": 9.37,
-      "result": "Perth Scorchers won by 4 wickets (with 15 balls remaining)`",
-      "winner": "Perth Scorchers",
-      "tossWinner": "Melbourne Renegades",
-      "tossDecision": "bat",
-      "playerOfMatch": "Ashton Turner",
-      "statusText": "Perth Scorchers won by 4 wickets (with 15 balls remaining)`",
-      "sources": [
-        {
-          "title": "Sportmonks Cricket API",
-          "url": "https://www.sportmonks.com/cricket-api/"
-        }
-      ],
-      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
-      "ballByBallSupported": false,
-      "teamA": {
-        "name": "Melbourne Renegades",
-        "shortName": "MR",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/18/50.png",
-        "score": "163/6",
-        "overs": "20"
-      },
-      "teamB": {
-        "name": "Perth Scorchers",
-        "shortName": "PS",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/20/52.png",
-        "score": "164/6",
-        "overs": "17.3"
-      },
-      "crr": 9.37,
-      "recentBalls": [],
-      "currentInnings": {
-        "inningsNumber": 2,
-        "teamName": "Perth Scorchers",
-        "teamShort": "PS",
-        "score": "164/6",
-        "runs": 164,
-        "wickets": 6,
-        "overs": "17.3",
-        "runRate": 9.37,
-        "batters": [],
-        "bowlers": [],
-        "fallOfWickets": [],
-        "partnerships": [],
-        "yetToBat": [],
-        "extras": {
-          "wides": 5,
-          "noBalls": 0,
-          "byes": 0,
-          "legByes": 2,
-          "penalty": 0,
-          "total": 7,
-          "details": "b 0, lb 2, w 5, nb 0, p 0"
-        }
-      },
-      "commentary": [],
-      "innings": [
-        {
-          "inningsNumber": 1,
-          "teamName": "Melbourne Renegades",
-          "teamShort": "MR",
-          "score": "163/6",
-          "runs": 163,
-          "wickets": 6,
-          "overs": "20",
-          "runRate": 8.15,
-          "batters": [],
-          "bowlers": [],
-          "fallOfWickets": [],
-          "partnerships": [],
-          "yetToBat": [],
-          "extras": {
-            "wides": 9,
-            "noBalls": 0,
-            "byes": 0,
-            "legByes": 0,
-            "penalty": 0,
-            "total": 9,
-            "details": "b 0, lb 0, w 9, nb 0, p 0"
-          }
-        },
-        {
-          "inningsNumber": 2,
-          "teamName": "Perth Scorchers",
-          "teamShort": "PS",
-          "score": "164/6",
-          "runs": 164,
-          "wickets": 6,
-          "overs": "17.3",
-          "runRate": 9.37,
-          "batters": [],
-          "bowlers": [],
-          "fallOfWickets": [],
-          "partnerships": [],
-          "yetToBat": [],
-          "extras": {
-            "wides": 5,
-            "noBalls": 0,
-            "byes": 0,
-            "legByes": 2,
-            "penalty": 0,
-            "total": 7,
-            "details": "b 0, lb 2, w 5, nb 0, p 0"
-          }
-        }
-      ],
-      "lastUpdated": "2026-12-22T10:00:38.606Z",
-      "toss": "Melbourne Renegades won the toss and elected to bat",
-      "matchSummary": "Perth Scorchers won by 4 wickets (with 15 balls remaining)`"
-    },
-    {
-      "id": "sm-71039",
-      "matchId": "sm-71039",
-      "provider": "sportmonks",
-      "providerMatchId": "71039",
-      "tournament": "Twenty20 International",
-      "category": "International",
-      "title": "1st T20I • Diamond Oval",
-      "matchType": "T20I",
-      "date": "2026-12-10",
-      "venue": "Diamond Oval",
-      "city": "Kimberley",
-      "country": null,
-      "status": "RECENT",
-      "startTime": "2026-12-10T16:00:00.000000Z",
-      "homeTeam": {
-        "name": "South Africa",
-        "shortName": "SA",
-        "score": "214/3",
-        "wickets": 3,
-        "overs": "19.3",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/8/40.png"
-      },
-      "awayTeam": {
-        "name": "Bangladesh",
-        "shortName": "BAN",
-        "score": "208/4",
-        "wickets": 4,
-        "overs": "20",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/5/37.png"
-      },
-      "target": null,
-      "requiredRuns": null,
-      "requiredBalls": null,
-      "runRate": 10.97,
-      "result": "South Africa won by 7 wickets (with 3 balls remaining)",
-      "winner": "South Africa",
-      "tossWinner": "South Africa",
-      "tossDecision": "bowl",
-      "playerOfMatch": "Jordan Hermann",
-      "statusText": "South Africa won by 7 wickets (with 3 balls remaining)",
-      "sources": [
-        {
-          "title": "Sportmonks Cricket API",
-          "url": "https://www.sportmonks.com/cricket-api/"
-        }
-      ],
-      "sourceUrl": "https://www.sportmonks.com/cricket-api/",
-      "ballByBallSupported": false,
-      "teamA": {
-        "name": "South Africa",
-        "shortName": "SA",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/8/40.png",
-        "score": "214/3",
-        "overs": "19.3"
-      },
-      "teamB": {
-        "name": "Bangladesh",
-        "shortName": "BAN",
-        "logo": "https://cdn.sportmonks.com/images/cricket/teams/5/37.png",
-        "score": "208/4",
-        "overs": "20"
-      },
-      "crr": 10.97,
-      "recentBalls": [],
-      "currentInnings": {
-        "inningsNumber": 2,
-        "teamName": "South Africa",
-        "teamShort": "SA",
-        "score": "214/3",
-        "runs": 214,
-        "wickets": 3,
-        "overs": "19.3",
-        "runRate": 10.97,
-        "batters": [],
-        "bowlers": [],
-        "fallOfWickets": [],
-        "partnerships": [],
-        "yetToBat": [],
-        "extras": {
-          "wides": 4,
-          "noBalls": 1,
-          "byes": 0,
-          "legByes": 1,
-          "penalty": 0,
-          "total": 6,
-          "details": "b 0, lb 1, w 4, nb 1, p 0"
-        }
-      },
-      "commentary": [],
-      "innings": [
-        {
-          "inningsNumber": 1,
-          "teamName": "Bangladesh",
-          "teamShort": "BAN",
-          "score": "208/4",
-          "runs": 208,
-          "wickets": 4,
-          "overs": "20",
-          "runRate": 10.4,
-          "batters": [],
-          "bowlers": [],
-          "fallOfWickets": [],
-          "partnerships": [],
-          "yetToBat": [],
-          "extras": {
-            "wides": 6,
-            "noBalls": 0,
-            "byes": 0,
-            "legByes": 1,
-            "penalty": 0,
-            "total": 7,
-            "details": "b 0, lb 1, w 6, nb 0, p 0"
-          }
-        },
-        {
-          "inningsNumber": 2,
-          "teamName": "South Africa",
-          "teamShort": "SA",
-          "score": "214/3",
-          "runs": 214,
-          "wickets": 3,
-          "overs": "19.3",
-          "runRate": 10.97,
-          "batters": [],
-          "bowlers": [],
-          "fallOfWickets": [],
-          "partnerships": [],
-          "yetToBat": [],
-          "extras": {
-            "wides": 4,
-            "noBalls": 1,
-            "byes": 0,
-            "legByes": 1,
-            "penalty": 0,
-            "total": 6,
-            "details": "b 0, lb 1, w 4, nb 1, p 0"
-          }
-        }
-      ],
-      "lastUpdated": "2026-12-22T10:00:38.606Z",
-      "toss": "South Africa won the toss and elected to bowl",
-      "matchSummary": "South Africa won by 7 wickets (with 3 balls remaining)"
     }
   ]
 }

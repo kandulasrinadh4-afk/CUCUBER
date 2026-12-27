@@ -1,41 +1,91 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth, authFetch } from './lib/firebase';
-import { getUserProfile, ensureUserProfileExists, subscribeToUserProfile } from './services/userService';
+import {
+  ensureUserProfileExists,
+  subscribeToUserProfile,
+  updateMatchAlertPreference,
+  deactivateCompletedMatchAlerts,
+} from './services/userService';
 import { Navbar } from './components/Navbar';
 import { HomeView } from './components/HomeView';
-import { MatchesView } from './components/MatchesView';
-import { MatchCenterView } from './components/MatchCenterView';
+import { MatchesView, MatchesViewFilterState } from './components/MatchesView';
+import { MatchCenterView, MatchCenterTab } from './components/MatchCenterView';
 import { AICatchUpModal } from './components/AICatchUpModal';
 import { AlertsView } from './components/AlertsView';
 import { NewsFeedView } from './components/NewsFeedView';
 import { ProfileView } from './components/ProfileView';
-import { MasterclassView } from './components/masterclass/MasterclassView';
+import { MasterclassView, MasterclassViewState } from './components/masterclass/MasterclassView';
 import { AuthModal } from './components/AuthModal';
 import { OnboardingModal } from './components/OnboardingModal';
 import { SearchModal } from './components/SearchModal';
 import { NotificationsDrawer } from './components/NotificationsDrawer';
 
 import { DEFAULT_USER } from './data/mockData';
-import { MatchData, NewsArticle, UserProfile, AuthScreenType } from './types';
+import { MatchAlertPreference, MatchData, NewsArticle, UserProfile, AuthScreenType } from './types';
 import {
   subscribeToCricketTelemetry,
-  fetchCricketNews,
   fetchCricketMatches,
   subscribeToCricketNews,
-  hasDetailedScorecard,
-  mergeMatchSafely
+  mergeMatchSafely,
 } from './services/cricketDataService';
+import {
+  getMatchAlertLifecycle,
+  getStableMatchId,
+  loadGuestMatchAlerts,
+  saveGuestMatchAlerts,
+} from './utils/matchAlertLifecycle';
+import {
+  APP_TAB_LABELS,
+  AppHistoryState,
+  AppOverlay,
+  AppTab,
+  createHistorySnapshot,
+  getTopmostCloseableLayer,
+  isCucuberHistoryState,
+  serializeHistorySnapshot,
+} from './utils/navigationHistory';
+
+const INITIAL_MATCHES_FILTER: MatchesViewFilterState = {
+  filter: 'ALL',
+  searchQuery: '',
+  selectedTournament: 'ALL',
+};
+
+const INITIAL_MASTERCLASS_VIEW: MasterclassViewState = { mode: 'home' };
+
+const INITIAL_HISTORY_STATE: AppHistoryState = createHistorySnapshot({
+  depth: 0,
+  tab: 'home',
+  previousTab: 'home',
+  matchId: null,
+  matchTab: 'overview',
+  masterclassView: INITIAL_MASTERCLASS_VIEW,
+  overlay: 'none',
+  authScreen: 'none',
+  catchUpMatchId: null,
+  selectedNewsId: null,
+});
 
 export function App() {
-  const [user, setUser] = useState<UserProfile>(DEFAULT_USER);
+  const [user, setUser] = useState<UserProfile>(() => ({
+    ...DEFAULT_USER,
+    matchAlerts: {},
+  }));
+  const [authUid, setAuthUid] = useState<string | null>(null);
   const [authInitializing, setAuthInitializing] = useState(true);
+  const [alertsLoading, setAlertsLoading] = useState(true);
   const [matchesLoading, setMatchesLoading] = useState(true);
   const [matches, setMatches] = useState<MatchData[]>([]);
   const [news, setNews] = useState<NewsArticle[]>([]);
 
-  const [activeTab, setActiveTab] = useState<'home' | 'matches' | 'alerts' | 'news' | 'masterclass' | 'profile'>('home');
+  const [activeTab, setActiveTab] = useState<AppTab>('home');
+  const [previousTab, setPreviousTab] = useState<AppTab>('home');
   const [selectedMatch, setSelectedMatch] = useState<MatchData | null>(null);
+  const [matchCenterTab, setMatchCenterTab] = useState<MatchCenterTab>('overview');
+  const [matchesFilterState, setMatchesFilterState] = useState<MatchesViewFilterState>(INITIAL_MATCHES_FILTER);
+  const [masterclassViewState, setMasterclassViewState] = useState<MasterclassViewState>(INITIAL_MASTERCLASS_VIEW);
+
   const [catchUpMatch, setCatchUpMatch] = useState<MatchData | null>(null);
   const [selectedNews, setSelectedNews] = useState<NewsArticle | null>(null);
 
@@ -44,9 +94,354 @@ export function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
 
+  // Refs for stable history/popstate and alert archival access without stale closures
+  const matchesRef = useRef<MatchData[]>(matches);
+  const newsRef = useRef<NewsArticle[]>(news);
+  const selectedMatchRef = useRef<MatchData | null>(selectedMatch);
+  const catchUpMatchRef = useRef<MatchData | null>(catchUpMatch);
+  const matchAlertsRef = useRef<Record<string, MatchAlertPreference>>(user.matchAlerts || {});
+  const archivedAttemptedRef = useRef<Record<string, Set<string>>>({});
+
+  const currentHistoryRef = useRef<AppHistoryState>(INITIAL_HISTORY_STATE);
+  const lastSerializedRef = useRef<string>(serializeHistorySnapshot(INITIAL_HISTORY_STATE));
+  const isApplyingPopstateRef = useRef(false);
+
+  useEffect(() => {
+    matchesRef.current = matches;
+  }, [matches]);
+
+  useEffect(() => {
+    newsRef.current = news;
+  }, [news]);
+
+  useEffect(() => {
+    selectedMatchRef.current = selectedMatch;
+  }, [selectedMatch]);
+
+  useEffect(() => {
+    catchUpMatchRef.current = catchUpMatch;
+  }, [catchUpMatch]);
+
+  useEffect(() => {
+    matchAlertsRef.current = user.matchAlerts || {};
+  }, [user.matchAlerts]);
+
+  // Apply a navigation history snapshot into React state
+  const applySnapshot = useCallback((snapshot: AppHistoryState) => {
+    currentHistoryRef.current = snapshot;
+    lastSerializedRef.current = serializeHistorySnapshot(snapshot);
+
+    setActiveTab(snapshot.tab);
+    setPreviousTab(snapshot.previousTab);
+    setMatchCenterTab(snapshot.matchTab);
+    setMasterclassViewState(snapshot.masterclassView);
+
+    if (snapshot.matchId) {
+      const currentSelected = selectedMatchRef.current;
+      if (currentSelected && getStableMatchId(currentSelected) === snapshot.matchId) {
+        // Keep the richer MatchCenter object already in memory
+      } else {
+        const matched = matchesRef.current.find((m) => getStableMatchId(m) === snapshot.matchId) || null;
+        setSelectedMatch(matched);
+      }
+    } else {
+      setSelectedMatch(null);
+    }
+
+    if (snapshot.tab === 'news' && snapshot.selectedNewsId) {
+      const foundArticle = newsRef.current.find((n) => n.id === snapshot.selectedNewsId) || null;
+      setSelectedNews(foundArticle);
+    } else {
+      setSelectedNews(null);
+    }
+
+    // Overlays
+    setIsSearchOpen(snapshot.overlay === 'search');
+    setIsNotificationsOpen(snapshot.overlay === 'notifications');
+    setAuthScreen(snapshot.overlay === 'auth' ? snapshot.authScreen : 'none');
+
+    if (snapshot.overlay === 'catchup' && snapshot.catchUpMatchId) {
+      const currentCatchUp = catchUpMatchRef.current;
+      if (currentCatchUp && getStableMatchId(currentCatchUp) === snapshot.catchUpMatchId) {
+        setCatchUpMatch(currentCatchUp);
+      } else {
+        const found = matchesRef.current.find((m) => getStableMatchId(m) === snapshot.catchUpMatchId) || null;
+        setCatchUpMatch(found);
+      }
+    } else {
+      setCatchUpMatch(null);
+    }
+  }, []);
+
+  const commitHistoryState = useCallback(
+    (partial: Partial<Omit<AppHistoryState, '__cucuber' | 'depth'>>, mode: 'push' | 'replace' = 'push') => {
+      const current = currentHistoryRef.current;
+      const nextDepth = mode === 'replace' ? current.depth : current.depth + 1;
+      const nextSnapshot = createHistorySnapshot({
+        depth: nextDepth,
+        tab: partial.tab ?? current.tab,
+        previousTab: partial.previousTab ?? current.previousTab,
+        matchId: partial.matchId !== undefined ? partial.matchId : current.matchId,
+        matchTab: partial.matchTab ?? current.matchTab,
+        masterclassView: partial.masterclassView ?? current.masterclassView,
+        overlay: partial.overlay ?? current.overlay,
+        authScreen: partial.authScreen ?? current.authScreen,
+        catchUpMatchId: partial.catchUpMatchId !== undefined ? partial.catchUpMatchId : current.catchUpMatchId,
+        selectedNewsId: partial.selectedNewsId !== undefined ? partial.selectedNewsId : current.selectedNewsId,
+      });
+
+      const nextSerialized = serializeHistorySnapshot(nextSnapshot);
+      const isDuplicate = nextSerialized === lastSerializedRef.current;
+
+      applySnapshot(nextSnapshot);
+
+      if (typeof window === 'undefined' || isApplyingPopstateRef.current || isDuplicate) {
+        return;
+      }
+
+      if (mode === 'replace') {
+        window.history.replaceState(nextSnapshot, '');
+      } else {
+        window.history.pushState(nextSnapshot, '');
+      }
+    },
+    [applySnapshot]
+  );
+
+  // Unified Back action: steps back through native browser/system history when depth > 0,
+  // otherwise falls back cleanly to closing the current layer without trapping the user at root.
+  const handleInAppBack = useCallback(() => {
+    const current = currentHistoryRef.current;
+    if (typeof window !== 'undefined' && current.depth > 0) {
+      window.history.back();
+      return;
+    }
+
+    const layer = getTopmostCloseableLayer(current);
+    if (layer === 'overlay') {
+      commitHistoryState({ overlay: 'none', authScreen: 'none', catchUpMatchId: null }, 'replace');
+    } else if (layer === 'news') {
+      commitHistoryState({ selectedNewsId: null }, 'replace');
+    } else if (layer === 'matchTab') {
+      commitHistoryState({ matchTab: 'overview' }, 'replace');
+    } else if (layer === 'match') {
+      commitHistoryState({ matchId: null, matchTab: 'overview', tab: current.previousTab || 'matches' }, 'replace');
+    } else if (layer === 'masterclass') {
+      commitHistoryState({ masterclassView: INITIAL_MASTERCLASS_VIEW }, 'replace');
+    }
+  }, [commitHistoryState]);
+
+  const closeOverlay = useCallback(
+    (overlayType: AppOverlay) => {
+      if (currentHistoryRef.current.overlay !== overlayType) return;
+      handleInAppBack();
+    },
+    [handleInAppBack]
+  );
+
+  // Initialize native history entry (depth 0 — never traps at root) and listen to popstate
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const existingState = window.history.state;
+    if (isCucuberHistoryState(existingState)) {
+      const normalized = createHistorySnapshot(existingState);
+      applySnapshot(normalized);
+      window.history.replaceState(normalized, '');
+    } else {
+      window.history.replaceState(INITIAL_HISTORY_STATE, '');
+    }
+
+    const onPopState = (event: PopStateEvent) => {
+      isApplyingPopstateRef.current = true;
+      try {
+        if (isCucuberHistoryState(event.state)) {
+          applySnapshot(createHistorySnapshot(event.state));
+        } else {
+          applySnapshot(INITIAL_HISTORY_STATE);
+        }
+      } finally {
+        isApplyingPopstateRef.current = false;
+      }
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, [applySnapshot]);
+
+  // Desktop Escape key closes topmost active modal/drawer before leaving parent screen
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      const current = currentHistoryRef.current;
+      if (current.overlay !== 'none') {
+        event.preventDefault();
+        handleInAppBack();
+        return;
+      }
+      if (current.tab === 'news' && !current.matchId && current.selectedNewsId) {
+        event.preventDefault();
+        handleInAppBack();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [handleInAppBack]);
+
+  // If browser restored a match/catchUp/news snapshot before async feeds finished loading, hydrate it
+  useEffect(() => {
+    const current = currentHistoryRef.current;
+    if (current.matchId && !selectedMatch && matches.length > 0) {
+      const matched = matches.find((m) => getStableMatchId(m) === current.matchId) || null;
+      if (matched) setSelectedMatch(matched);
+    }
+    if (current.overlay === 'catchup' && current.catchUpMatchId && !catchUpMatch && matches.length > 0) {
+      const matched = matches.find((m) => getStableMatchId(m) === current.catchUpMatchId) || null;
+      if (matched) setCatchUpMatch(matched);
+    }
+  }, [matches, selectedMatch, catchUpMatch]);
+
+  useEffect(() => {
+    const current = currentHistoryRef.current;
+    if (current.tab === 'news' && current.selectedNewsId && !selectedNews && news.length > 0) {
+      const found = news.find((n) => n.id === current.selectedNewsId) || null;
+      if (found) setSelectedNews(found);
+    }
+  }, [news, selectedNews]);
+
+  // Navigation action helpers
+  const navigateToTab = useCallback(
+    (tab: AppTab) => {
+      commitHistoryState(
+        {
+          tab,
+          previousTab: tab,
+          matchId: null,
+          matchTab: 'overview',
+          masterclassView: tab === 'masterclass' ? INITIAL_MASTERCLASS_VIEW : currentHistoryRef.current.masterclassView,
+          selectedNewsId: null,
+          overlay: 'none',
+          authScreen: 'none',
+          catchUpMatchId: null,
+        },
+        'push'
+      );
+    },
+    [commitHistoryState]
+  );
+
+  const navigateToMatch = useCallback(
+    (match: MatchData, initialMatchTab: MatchCenterTab = 'overview', replaceOverlay = false) => {
+      const matchId = getStableMatchId(match);
+      if (!matchId) return;
+      selectedMatchRef.current = match;
+      setSelectedMatch(match);
+      const current = currentHistoryRef.current;
+      const originTab = current.matchId ? current.previousTab : current.tab;
+      commitHistoryState(
+        {
+          tab: current.tab,
+          previousTab: originTab,
+          matchId,
+          matchTab: initialMatchTab,
+          overlay: 'none',
+          authScreen: 'none',
+          catchUpMatchId: null,
+        },
+        replaceOverlay ? 'replace' : 'push'
+      );
+    },
+    [commitHistoryState]
+  );
+
+  const handleMatchCenterTabChange = useCallback(
+    (nextTab: MatchCenterTab) => {
+      if (!currentHistoryRef.current.matchId) return;
+      if (currentHistoryRef.current.matchTab === nextTab) return;
+      commitHistoryState({ matchTab: nextTab }, 'push');
+    },
+    [commitHistoryState]
+  );
+
+  const handleOpenCatchUp = useCallback(
+    (match: MatchData) => {
+      const id = getStableMatchId(match);
+      if (!id) return;
+      catchUpMatchRef.current = match;
+      setCatchUpMatch(match);
+      commitHistoryState(
+        {
+          overlay: 'catchup',
+          catchUpMatchId: id,
+          authScreen: 'none',
+        },
+        'push'
+      );
+    },
+    [commitHistoryState]
+  );
+
+  const handleOpenSearch = useCallback(() => {
+    commitHistoryState({ overlay: 'search', authScreen: 'none', catchUpMatchId: null }, 'push');
+  }, [commitHistoryState]);
+
+  const handleOpenNotifications = useCallback(() => {
+    commitHistoryState({ overlay: 'notifications', authScreen: 'none', catchUpMatchId: null }, 'push');
+  }, [commitHistoryState]);
+
+  const handleOpenAuthModal = useCallback(
+    (screen: AuthScreenType) => {
+      if (screen === 'none') {
+        closeOverlay('auth');
+        return;
+      }
+      const mode = currentHistoryRef.current.overlay === 'auth' ? 'replace' : 'push';
+      commitHistoryState({ overlay: 'auth', authScreen: screen, catchUpMatchId: null }, mode);
+    },
+    [closeOverlay, commitHistoryState]
+  );
+
+  const handleSelectNewsArticle = useCallback(
+    (article: NewsArticle | null, switchToNewsTab = false) => {
+      const current = currentHistoryRef.current;
+      if (article) {
+        setSelectedNews(article);
+        commitHistoryState(
+          {
+            tab: 'news',
+            previousTab: switchToNewsTab ? current.tab : current.previousTab,
+            matchId: null,
+            matchTab: 'overview',
+            selectedNewsId: article.id,
+            overlay: 'none',
+          },
+          'push'
+        );
+      } else if (current.selectedNewsId) {
+        handleInAppBack();
+      } else {
+        setSelectedNews(null);
+      }
+    },
+    [commitHistoryState, handleInAppBack]
+  );
+
+  const handleMasterclassViewChange = useCallback(
+    (next: MasterclassViewState) => {
+      commitHistoryState({ tab: 'masterclass', masterclassView: next }, 'push');
+    },
+    [commitHistoryState]
+  );
+
   // Real-time Cricket Match Data & News Subscription
   useEffect(() => {
-    // Initial fetch to load matches immediately and resolve loading state cleanly
     fetchCricketMatches()
       .then((initialMatches) => {
         if (initialMatches && initialMatches.length > 0) {
@@ -60,26 +455,20 @@ export function App() {
         setMatchesLoading(false);
       });
 
-    // Subscribe to real-time live match telemetry (Sportmonks & configured providers)
     const unsubscribe = subscribeToCricketTelemetry((liveMatches) => {
       if (liveMatches && liveMatches.length > 0) {
         setMatches(liveMatches);
         setMatchesLoading(false);
 
-        // Keep active match center in sync with live ball updates
         setSelectedMatch((prevSelected) => {
           if (!prevSelected) return null;
           const fresh = liveMatches.find((m) => m.id === prevSelected.id);
           if (!fresh) return prevSelected;
-          // If the selected match has already been loaded with detailed scorecard data,
-          // DO NOT replace it with a fixture-only match.
-          // Safely merge lightweight live summary fields without overwriting detailed fields.
           return mergeMatchSafely(prevSelected, fresh);
         });
       }
     }, 180000);
 
-    // Subscribe to real-time external cricket RSS news feeds
     const unsubscribeNews = subscribeToCricketNews((freshNews) => {
       if (freshNews && freshNews.length > 0) {
         setNews(freshNews);
@@ -103,11 +492,18 @@ export function App() {
       }
 
       if (firebaseUser) {
+        setAuthUid(firebaseUser.uid);
+        setAlertsLoading(true);
+        // Immediately clear any prior user's or guest's matchAlerts so accounts never leak preferences
+        setUser((prev) => ({
+          ...prev,
+          matchAlerts: {},
+        }));
+        matchAlertsRef.current = {};
+
         try {
-          // Detect provider from providerData
           const isGoogle = firebaseUser.providerData.some((p) => p.providerId === 'google.com');
 
-          // Check or create profile (never duplicates or resets existing profiles)
           await ensureUserProfileExists({
             uid: firebaseUser.uid,
             displayName: firebaseUser.displayName,
@@ -116,7 +512,6 @@ export function App() {
             providerId: isGoogle ? 'google' : 'password',
           });
 
-          // Synchronize authenticated user into Cloud SQL (PostgreSQL)
           authFetch('/api/user/sync', {
             method: 'POST',
             body: JSON.stringify({ displayName: firebaseUser.displayName }),
@@ -124,11 +519,16 @@ export function App() {
             console.warn('Cloud SQL user sync notice:', syncErr);
           });
 
-          // Subscribe in real-time to Firestore profile changes
           unsubscribeProfile = subscribeToUserProfile(
             firebaseUser.uid,
             (profile) => {
-              if (!profile) return;
+              if (!profile) {
+                setAlertsLoading(false);
+                return;
+              }
+
+              const persistedMatchAlerts = profile.preferences?.matchAlerts || {};
+              matchAlertsRef.current = persistedMatchAlerts;
 
               setUser({
                 name: profile.displayName || firebaseUser.displayName || 'Cricket Fan',
@@ -139,6 +539,7 @@ export function App() {
                 theme: profile.preferences?.theme || 'dark',
                 onboardingCompleted: profile.onboardingCompleted,
                 masterclassProgress: profile.masterclassProgress || DEFAULT_USER.masterclassProgress,
+                matchAlerts: persistedMatchAlerts,
                 preferences: {
                   preset: (profile.preferences?.defaultAlertPreset as any) || 'balanced',
                   busyMode: profile.preferences?.busyModeEnabled || false,
@@ -159,8 +560,8 @@ export function App() {
                   },
                 },
               });
+              setAlertsLoading(false);
 
-              // Check if onboarding needs to be completed
               if (profile.onboardingCompleted === false) {
                 setIsOnboardingOpen(true);
               } else {
@@ -169,21 +570,30 @@ export function App() {
             },
             (profileErr) => {
               console.warn('Firestore profile snapshot error:', profileErr.code, profileErr.message);
+              setAlertsLoading(false);
             }
           );
         } catch (err) {
           console.error('Error synchronizing user profile:', err);
-          // Keep basic authenticated identity visible without overwriting or resetting Firestore
           setUser((prev) => ({
             ...prev,
             name: firebaseUser.displayName || prev.name || 'Cricket Fan',
             email: firebaseUser.email || prev.email || '',
             avatar: firebaseUser.photoURL || prev.avatar || DEFAULT_USER.avatar,
+            matchAlerts: {},
           }));
+          setAlertsLoading(false);
         }
       } else {
-        // Reset to default guest state when signed out
-        setUser(DEFAULT_USER);
+        // Signed out: isolate guest match alerts in dedicated localStorage key
+        const guestAlerts = loadGuestMatchAlerts();
+        matchAlertsRef.current = guestAlerts;
+        setAuthUid(null);
+        setUser({
+          ...DEFAULT_USER,
+          matchAlerts: guestAlerts,
+        });
+        setAlertsLoading(false);
         setIsOnboardingOpen(false);
       }
       setAuthInitializing(false);
@@ -196,6 +606,154 @@ export function App() {
       unsubscribeAuth();
     };
   }, []);
+
+  // Automatically archive alerts for matches that have reached COMPLETED / terminal states
+  // without deleting history or touching active UPCOMING/LIVE matches.
+  useEffect(() => {
+    if (alertsLoading || matches.length === 0) return;
+
+    const currentAlerts = user.matchAlerts || {};
+    const scopeKey = authUid || '__guest__';
+    if (!archivedAttemptedRef.current[scopeKey]) {
+      archivedAttemptedRef.current[scopeKey] = new Set<string>();
+    }
+    const attemptedSet = archivedAttemptedRef.current[scopeKey];
+
+    const completedIdsToArchive: string[] = [];
+    for (const match of matches) {
+      const id = getStableMatchId(match);
+      const entry = currentAlerts[id];
+      if (!entry || entry.archivedAsCompleted || attemptedSet.has(id)) continue;
+      if (getMatchAlertLifecycle(match) === 'COMPLETED') {
+        completedIdsToArchive.push(id);
+      }
+    }
+
+    if (completedIdsToArchive.length === 0) return;
+
+    completedIdsToArchive.forEach((id) => attemptedSet.add(id));
+
+    if (authUid) {
+      deactivateCompletedMatchAlerts(authUid, completedIdsToArchive).catch((err) => {
+        console.warn('Completed match alert archival warning:', err);
+        completedIdsToArchive.forEach((id) => attemptedSet.delete(id));
+      });
+    } else {
+      const nowIso = new Date().toISOString();
+      const nextMap: Record<string, MatchAlertPreference> = { ...currentAlerts };
+      for (const id of completedIdsToArchive) {
+        if (nextMap[id]) {
+          nextMap[id] = { ...nextMap[id], archivedAsCompleted: true, updatedAt: nowIso };
+        }
+      }
+      matchAlertsRef.current = nextMap;
+      saveGuestMatchAlerts(nextMap);
+      setUser((prev) => ({ ...prev, matchAlerts: nextMap }));
+    }
+  }, [matches, authUid, alertsLoading, user.matchAlerts]);
+
+  // Independent, lifecycle-enforced per-match alert updater
+  const handleUpdateMatchAlert = useCallback(
+    async (targetMatch: MatchData, patch: Partial<MatchAlertPreference>) => {
+      const matchId = getStableMatchId(targetMatch);
+      if (!matchId) return;
+
+      const lifecycle = getMatchAlertLifecycle(targetMatch);
+      if (lifecycle === 'COMPLETED') {
+        return;
+      }
+
+      const matchLabel = `${targetMatch.teamA.shortName} vs ${targetMatch.teamB.shortName}`;
+      const safePatch: Partial<MatchAlertPreference> = {
+        matchLabel,
+        tournament: targetMatch.tournament,
+      };
+
+      if (lifecycle === 'UPCOMING') {
+        // Upcoming matches ONLY permit matchStart reminder
+        if (typeof patch.matchStart === 'boolean') {
+          safePatch.matchStart = patch.matchStart;
+        } else {
+          return;
+        }
+      } else {
+        // LIVE / INTERRUPTED: copy only explicitly provided boolean keys
+        const keys: (keyof Pick<
+          MatchAlertPreference,
+          'matchStart' | 'wicket' | 'fours' | 'sixes' | 'milestones' | 'rainDelay' | 'playResumed' | 'matchResult'
+        >)[] = ['matchStart', 'wicket', 'fours', 'sixes', 'milestones', 'rainDelay', 'playResumed', 'matchResult'];
+        for (const key of keys) {
+          if (typeof patch[key] === 'boolean') {
+            safePatch[key] = patch[key];
+          }
+        }
+      }
+
+      const prevEntry = matchAlertsRef.current[matchId];
+      const optimisticEntry: MatchAlertPreference = {
+        matchId,
+        matchLabel: safePatch.matchLabel ?? prevEntry?.matchLabel,
+        tournament: safePatch.tournament ?? prevEntry?.tournament,
+        matchStart: typeof safePatch.matchStart === 'boolean' ? safePatch.matchStart : Boolean(prevEntry?.matchStart),
+        wicket: typeof safePatch.wicket === 'boolean' ? safePatch.wicket : Boolean(prevEntry?.wicket),
+        fours: typeof safePatch.fours === 'boolean' ? safePatch.fours : Boolean(prevEntry?.fours),
+        sixes: typeof safePatch.sixes === 'boolean' ? safePatch.sixes : Boolean(prevEntry?.sixes),
+        milestones: typeof safePatch.milestones === 'boolean' ? safePatch.milestones : Boolean(prevEntry?.milestones),
+        rainDelay: typeof safePatch.rainDelay === 'boolean' ? safePatch.rainDelay : Boolean(prevEntry?.rainDelay),
+        playResumed: typeof safePatch.playResumed === 'boolean' ? safePatch.playResumed : Boolean(prevEntry?.playResumed),
+        matchResult: typeof safePatch.matchResult === 'boolean' ? safePatch.matchResult : Boolean(prevEntry?.matchResult),
+        archivedAsCompleted: false,
+        updatedAt: new Date().toISOString(),
+      };
+
+      const nextMap: Record<string, MatchAlertPreference> = {
+        ...matchAlertsRef.current,
+        [matchId]: optimisticEntry,
+      };
+      matchAlertsRef.current = nextMap;
+      setUser((prev) => ({
+        ...prev,
+        matchAlerts: {
+          ...(prev.matchAlerts || {}),
+          [matchId]: optimisticEntry,
+        },
+      }));
+
+      const activeUid = auth.currentUser?.uid;
+      if (activeUid) {
+        try {
+          const savedEntry = await updateMatchAlertPreference(activeUid, matchId, safePatch);
+          matchAlertsRef.current = {
+            ...matchAlertsRef.current,
+            [matchId]: savedEntry,
+          };
+          setUser((prev) => ({
+            ...prev,
+            matchAlerts: {
+              ...(prev.matchAlerts || {}),
+              [matchId]: savedEntry,
+            },
+          }));
+        } catch (err) {
+          // Revert only this match's entry on failure so other matches remain untouched
+          setUser((prev) => {
+            const reverted = { ...(prev.matchAlerts || {}) };
+            if (prevEntry) {
+              reverted[matchId] = prevEntry;
+            } else {
+              delete reverted[matchId];
+            }
+            matchAlertsRef.current = reverted;
+            return { ...prev, matchAlerts: reverted };
+          });
+          throw err;
+        }
+      } else {
+        saveGuestMatchAlerts(nextMap);
+      }
+    },
+    []
+  );
 
   const [notifications, setNotifications] = useState<
     {
@@ -222,8 +780,7 @@ export function App() {
   const handleSelectNotification = (notif: (typeof notifications)[0]) => {
     const matched = matches.find((m) => m.id === notif.matchId);
     if (matched) {
-      setSelectedMatch(matched);
-      setIsNotificationsOpen(false);
+      navigateToMatch(matched, 'overview', true);
     }
   };
 
@@ -245,6 +802,10 @@ export function App() {
     }
   };
 
+  const selectedMatchId = selectedMatch ? getStableMatchId(selectedMatch) : '';
+  const selectedMatchAlertPref = selectedMatchId ? user.matchAlerts?.[selectedMatchId] ?? null : null;
+  const matchCenterBackLabel = `Back to ${APP_TAB_LABELS[previousTab] || 'Matches'}`;
+
   return (
     <div
       className={`min-h-screen transition-colors duration-300 ${
@@ -254,14 +815,11 @@ export function App() {
       {/* Top Navbar & Bottom Mobile Nav */}
       <Navbar
         activeTab={activeTab}
-        setActiveTab={(tab) => {
-          setSelectedMatch(null);
-          setActiveTab(tab);
-        }}
+        setActiveTab={navigateToTab}
         user={user}
         setUser={setUser}
-        onOpenSearch={() => setIsSearchOpen(true)}
-        onOpenNotifications={() => setIsNotificationsOpen(true)}
+        onOpenSearch={handleOpenSearch}
+        onOpenNotifications={handleOpenNotifications}
         unreadCount={unreadNotifCount}
       />
 
@@ -274,10 +832,16 @@ export function App() {
         {selectedMatch ? (
           <MatchCenterView
             match={selectedMatch}
-            onBack={() => setSelectedMatch(null)}
-            onOpenCatchUp={(m) => setCatchUpMatch(m)}
+            onBack={handleInAppBack}
+            backLabel={matchCenterBackLabel}
+            onOpenCatchUp={handleOpenCatchUp}
             onMatchUpdate={(updated) => setSelectedMatch(updated)}
             user={user}
+            activeTab={matchCenterTab}
+            onTabChange={handleMatchCenterTabChange}
+            matchAlertPref={selectedMatchAlertPref}
+            onUpdateMatchAlert={handleUpdateMatchAlert}
+            alertsLoading={alertsLoading}
           />
         ) : (
           <>
@@ -288,16 +852,10 @@ export function App() {
                 user={user}
                 setUser={setUser}
                 isLoading={matchesLoading && matches.length === 0}
-                onSelectMatch={(m) => setSelectedMatch(m)}
-                onOpenCatchUp={(m) => setCatchUpMatch(m)}
-                onSelectNews={(n) => {
-                  setSelectedNews(n);
-                  setActiveTab('news');
-                }}
-                onNavigateTab={(tab) => {
-                  setSelectedMatch(null);
-                  setActiveTab(tab);
-                }}
+                onSelectMatch={(m) => navigateToMatch(m, 'overview')}
+                onOpenCatchUp={handleOpenCatchUp}
+                onSelectNews={(n) => handleSelectNewsArticle(n, true)}
+                onNavigateTab={navigateToTab}
               />
             )}
 
@@ -305,14 +863,24 @@ export function App() {
               <MatchesView
                 matches={matches}
                 user={user}
-                onSelectMatch={(m) => setSelectedMatch(m)}
-                onOpenCatchUp={(m) => setCatchUpMatch(m)}
+                onSelectMatch={(m) => navigateToMatch(m, 'overview')}
+                onOpenCatchUp={handleOpenCatchUp}
                 onRefresh={handleRefreshMatches}
                 isLoading={matchesLoading}
+                filterState={matchesFilterState}
+                onFilterStateChange={setMatchesFilterState}
               />
             )}
 
-            {activeTab === 'alerts' && <AlertsView user={user} setUser={setUser} />}
+            {activeTab === 'alerts' && (
+              <AlertsView
+                user={user}
+                setUser={setUser}
+                matches={matches}
+                onOpenMatchAlerts={(m) => navigateToMatch(m, 'alerts')}
+                onUpdateMatchAlert={handleUpdateMatchAlert}
+              />
+            )}
 
             {activeTab === 'news' && (
               <NewsFeedView
@@ -320,23 +888,26 @@ export function App() {
                 user={user}
                 setUser={setUser}
                 selectedArticle={selectedNews}
-                setSelectedArticle={setSelectedNews}
+                setSelectedArticle={(article) => handleSelectNewsArticle(article, false)}
               />
             )}
 
             {activeTab === 'masterclass' && (
-              <MasterclassView user={user} setUser={setUser} />
+              <MasterclassView
+                user={user}
+                setUser={setUser}
+                viewState={masterclassViewState}
+                onViewStateChange={handleMasterclassViewChange}
+                onBack={handleInAppBack}
+              />
             )}
 
             {activeTab === 'profile' && (
               <ProfileView
                 user={user}
                 setUser={setUser}
-                onOpenAuthModal={(scr) => setAuthScreen(scr)}
-                onNavigateTab={(tab) => {
-                  setSelectedMatch(null);
-                  setActiveTab(tab);
-                }}
+                onOpenAuthModal={handleOpenAuthModal}
+                onNavigateTab={navigateToTab}
               />
             )}
           </>
@@ -348,7 +919,7 @@ export function App() {
       {catchUpMatch && (
         <AICatchUpModal
           isOpen={!!catchUpMatch}
-          onClose={() => setCatchUpMatch(null)}
+          onClose={() => closeOverlay('catchup')}
           match={catchUpMatch}
           isDark={isDark}
         />
@@ -357,16 +928,16 @@ export function App() {
       {/* Global Search Modal */}
       <SearchModal
         isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
+        onClose={() => closeOverlay('search')}
         matches={matches}
-        onSelectMatch={(m) => setSelectedMatch(m)}
+        onSelectMatch={(m) => navigateToMatch(m, 'overview', true)}
         isDark={isDark}
       />
 
       {/* Slide-over Notifications Drawer */}
       <NotificationsDrawer
         isOpen={isNotificationsOpen}
-        onClose={() => setIsNotificationsOpen(false)}
+        onClose={() => closeOverlay('notifications')}
         notifications={notifications}
         onClearAll={handleClearNotifications}
         onSelectNotification={handleSelectNotification}
@@ -376,8 +947,8 @@ export function App() {
       {/* Auth & Security Modal */}
       <AuthModal
         screen={authScreen}
-        onClose={() => setAuthScreen('none')}
-        onNavigate={(scr) => setAuthScreen(scr)}
+        onClose={() => closeOverlay('auth')}
+        onNavigate={handleOpenAuthModal}
         isDark={isDark}
       />
 
@@ -394,7 +965,7 @@ export function App() {
             onboardingCompleted: true,
           }));
           setIsOnboardingOpen(false);
-          setActiveTab('home');
+          navigateToTab('home');
         }}
       />
     </div>

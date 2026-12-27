@@ -18,18 +18,35 @@ import { MasterclassHome } from './MasterclassHome';
 import { DisciplineScreen } from './DisciplineScreen';
 import { LessonScreen } from './LessonScreen';
 
-interface MasterclassViewProps {
-  user: UserProfile;
-  setUser: React.Dispatch<React.SetStateAction<UserProfile>>;
-}
-
-type ViewState =
+export type MasterclassViewState =
   | { mode: 'home' }
   | { mode: 'discipline'; discipline: MasterclassDiscipline }
   | { mode: 'lesson'; lessonId: string };
 
-export const MasterclassView: React.FC<MasterclassViewProps> = ({ user, setUser }) => {
-  const [viewState, setViewState] = useState<ViewState>({ mode: 'home' });
+interface MasterclassViewProps {
+  user: UserProfile;
+  setUser: React.Dispatch<React.SetStateAction<UserProfile>>;
+  viewState?: MasterclassViewState;
+  onViewStateChange?: (next: MasterclassViewState) => void;
+  onBack?: () => void;
+}
+
+export const MasterclassView: React.FC<MasterclassViewProps> = ({
+  user,
+  setUser,
+  viewState: controlledViewState,
+  onViewStateChange,
+  onBack,
+}) => {
+  const [internalViewState, setInternalViewState] = useState<MasterclassViewState>({ mode: 'home' });
+  const viewState = controlledViewState ?? internalViewState;
+  const setViewState = (next: MasterclassViewState) => {
+    if (onViewStateChange) {
+      onViewStateChange(next);
+    } else {
+      setInternalViewState(next);
+    }
+  };
 
   const isDark = user.theme === 'dark';
 
@@ -194,7 +211,7 @@ export const MasterclassView: React.FC<MasterclassViewProps> = ({ user, setUser 
         completedLessonIds={completedLessonIds}
         activeLessonId={masterclassProgress.currentLesson || masterclassProgress.lastActiveLessonId}
         isDark={isDark}
-        onBack={() => setViewState({ mode: 'home' })}
+        onBack={() => (onBack ? onBack() : setViewState({ mode: 'home' }))}
         onSelectLesson={handleSelectLesson}
       />
     );
@@ -217,7 +234,9 @@ export const MasterclassView: React.FC<MasterclassViewProps> = ({ user, setUser 
         totalLessonsInDiscipline={disciplineLessons.length}
         disciplineLessonIndex={lessonIndex !== -1 ? lessonIndex : 0}
         isDark={isDark}
-        onBack={() => setViewState({ mode: 'discipline', discipline: currentLesson.discipline })}
+        onBack={() =>
+          onBack ? onBack() : setViewState({ mode: 'discipline', discipline: currentLesson.discipline })
+        }
         onToggleComplete={handleToggleComplete}
         hasPrevLesson={hasPrev}
         hasNextLesson={hasNext}

@@ -17,7 +17,7 @@ import {
   FileText,
   Check,
 } from 'lucide-react';
-import { MatchData, UserProfile, InningsScorecard } from '../types';
+import { MatchAlertPreference, MatchData, UserProfile, InningsScorecard } from '../types';
 import { TeamLogo } from './TeamLogo';
 import { LiveMatchPulse } from './LiveMatchPulse';
 import {
@@ -32,13 +32,31 @@ import {
   isSafeHttpUrl,
   mergeMatchSafely,
 } from '../services/cricketDataService';
+import {
+  getMatchAlertLifecycle,
+  getStableMatchId,
+  getTerminalLifecycleLabel,
+  resolveMatchAlertPreference,
+  MatchAlertEventKey,
+} from '../utils/matchAlertLifecycle';
+
+export type MatchCenterTab = 'overview' | 'scorecard' | 'commentary' | 'pulse' | 'alerts';
 
 interface MatchCenterViewProps {
   match: MatchData;
   onBack: () => void;
+  backLabel?: string;
   onOpenCatchUp: (match: MatchData) => void;
   onMatchUpdate?: (match: MatchData) => void;
   user: UserProfile;
+  activeTab?: MatchCenterTab;
+  onTabChange?: (tab: MatchCenterTab) => void;
+  matchAlertPref?: MatchAlertPreference | null;
+  onUpdateMatchAlert?: (
+    match: MatchData,
+    patch: Partial<MatchAlertPreference>
+  ) => Promise<void> | void;
+  alertsLoading?: boolean;
 }
 
 const formatOrdinal = (n: number): string => {
@@ -60,9 +78,15 @@ const formatOrdinal = (n: number): string => {
 export const MatchCenterView: React.FC<MatchCenterViewProps> = ({
   match,
   onBack,
+  backLabel = 'Back to Matches',
   onOpenCatchUp,
   onMatchUpdate,
   user,
+  activeTab: controlledTab,
+  onTabChange,
+  matchAlertPref,
+  onUpdateMatchAlert,
+  alertsLoading = false,
 }) => {
   const [currentMatch, setCurrentMatch] = useState<MatchData>(match);
   const [isLoadingDetails, setIsLoadingDetails] = useState<boolean>(false);
@@ -70,10 +94,19 @@ export const MatchCenterView: React.FC<MatchCenterViewProps> = ({
   const [detailsError, setDetailsError] = useState<string | null>(null);
   const [selectedInningsView, setSelectedInningsView] = useState<'all' | number>('all');
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'scorecard' | 'commentary' | 'pulse' | 'alerts'>('overview');
+  const [internalTab, setInternalTab] = useState<MatchCenterTab>('overview');
+  const activeTab: MatchCenterTab = controlledTab ?? internalTab;
+  const setActiveTab = (tab: MatchCenterTab) => {
+    if (onTabChange) {
+      onTabChange(tab);
+    } else {
+      setInternalTab(tab);
+    }
+  };
   const [commentaryFilter, setCommentaryFilter] = useState<'all' | 'boundaries' | 'wickets' | 'milestones'>('all');
   const [commentarySearch, setCommentarySearch] = useState('');
-  const [rainSubscribed, setRainSubscribed] = useState(false);
+  const [alertSaveState, setAlertSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [alertSaveError, setAlertSaveError] = useState<string | null>(null);
   const [simulatedResumeAlert, setSimulatedResumeAlert] = useState(false);
 
   const [scorecardNotice, setScorecardNotice] = useState<string | null>(null);
@@ -86,6 +119,12 @@ export const MatchCenterView: React.FC<MatchCenterViewProps> = ({
   const isDark = user.theme === 'dark';
   const { activeEvent: cricketEvent, clearEvent: clearCricketEvent } =
     useCricketEventTrigger(currentMatch);
+
+  const matchLifecycle = getMatchAlertLifecycle(currentMatch);
+  const stableMatchId = getStableMatchId(currentMatch);
+  const savedPrefForMatch = matchAlertPref ?? user.matchAlerts?.[stableMatchId] ?? null;
+  const resolvedAlerts = resolveMatchAlertPreference(currentMatch, savedPrefForMatch);
+  const rainSubscribed = matchLifecycle === 'LIVE' && Boolean(resolvedAlerts.playResumed);
 
   const loadDetails = async (forceRefresh: boolean = false) => {
     const targetMatchId = match.id;
@@ -231,11 +270,35 @@ export const MatchCenterView: React.FC<MatchCenterViewProps> = ({
     return true;
   });
 
-  const handleNotifyResume = () => {
-    setRainSubscribed(true);
-    setTimeout(() => {
-      setSimulatedResumeAlert(true);
-    }, 2500);
+  useEffect(() => {
+    setAlertSaveState('idle');
+    setAlertSaveError(null);
+    setSimulatedResumeAlert(false);
+  }, [match.id]);
+
+  const handleToggleMatchAlert = async (key: MatchAlertEventKey) => {
+    if (!onUpdateMatchAlert || alertsLoading) return;
+    if (matchLifecycle === 'COMPLETED') return;
+    if (matchLifecycle === 'UPCOMING' && key !== 'matchStart') return;
+
+    const nextValue = !resolvedAlerts[key];
+    setAlertSaveState('saving');
+    setAlertSaveError(null);
+    try {
+      await onUpdateMatchAlert(currentMatch, { [key]: nextValue });
+      setAlertSaveState('saved');
+      window.setTimeout(() => {
+        setAlertSaveState((prev) => (prev === 'saved' ? 'idle' : prev));
+      }, 1500);
+    } catch (err: any) {
+      setAlertSaveState('error');
+      setAlertSaveError(err?.message || 'Could not save match alert preference. Please try again.');
+    }
+  };
+
+  const handleNotifyResume = async () => {
+    if (matchLifecycle !== 'LIVE' || !onUpdateMatchAlert) return;
+    await handleToggleMatchAlert('playResumed');
   };
 
   const handleShareMatch = async () => {
@@ -398,7 +461,7 @@ export const MatchCenterView: React.FC<MatchCenterViewProps> = ({
           }`}
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to Matches</span>
+          <span>{backLabel}</span>
         </button>
 
         <div className="flex items-center gap-2">
@@ -617,8 +680,8 @@ export const MatchCenterView: React.FC<MatchCenterViewProps> = ({
           </p>
           <button
             onClick={handleNotifyResume}
-            disabled={rainSubscribed}
-            className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+            disabled={alertSaveState === 'saving' || alertsLoading}
+            className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 disabled:opacity-60 ${
               rainSubscribed
                 ? 'bg-emerald-500 text-slate-950 font-extrabold'
                 : 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20'
@@ -626,7 +689,9 @@ export const MatchCenterView: React.FC<MatchCenterViewProps> = ({
           >
             <Bell className="w-4 h-4" />
             <span>
-              {rainSubscribed ? 'Subscribed! Simulating Play Resume Alert...' : 'Notify Me When Play Resumes'}
+              {rainSubscribed
+                ? 'Subscribed to Play Resumed Alert (Tap to Disable)'
+                : 'Notify Me When Play Resumes'}
             </span>
           </button>
         </div>
@@ -1462,49 +1527,201 @@ export const MatchCenterView: React.FC<MatchCenterViewProps> = ({
         </div>
       )}
 
-      {/* Tab 4: Match Alerts */}
+      {/* Tab 4: Match Alerts (Lifecycle-aware & persisted per match) */}
       {activeTab === 'alerts' && (
         <div className="space-y-4 animate-fadeIn">
           <div
-            className={`p-6 rounded-3xl border ${
+            className={`p-5 sm:p-6 rounded-3xl border space-y-4 ${
               isDark ? 'bg-[#091b2e] border-slate-800' : 'bg-white border-slate-200'
             }`}
           >
-            <h3 className="text-base font-bold mb-2 flex items-center gap-2">
-              <Bell className="w-4 h-4 text-cyan-400" />
-              <span>Configure Live Alerts for this Match</span>
-            </h3>
-            <p className={`text-xs mb-4 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-              Customize event triggers specifically for {currentMatch.teamA.shortName} vs {currentMatch.teamB.shortName}.
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 className="text-base font-bold flex items-center gap-2">
+                  <Bell className="w-4 h-4 text-cyan-400" />
+                  <span>
+                    {matchLifecycle === 'UPCOMING'
+                      ? 'Upcoming Match Reminder'
+                      : matchLifecycle === 'LIVE'
+                      ? 'Configure Live Alerts for this Match'
+                      : getTerminalLifecycleLabel(currentMatch)}
+                  </span>
+                </h3>
+                <p className={`text-xs mt-1 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                  {currentMatch.teamA.shortName} vs {currentMatch.teamB.shortName} ·{' '}
+                  {matchLifecycle === 'UPCOMING'
+                    ? 'Match-specific reminder settings.'
+                    : matchLifecycle === 'LIVE'
+                    ? 'Saved independently for this match and kept separate from global alert rules.'
+                    : 'This match is no longer active for live notifications.'}
+                </p>
+              </div>
+              <span
+                className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border shrink-0 ${
+                  matchLifecycle === 'LIVE'
+                    ? 'bg-red-500/15 text-red-400 border-red-500/30'
+                    : matchLifecycle === 'UPCOMING'
+                    ? 'bg-blue-500/15 text-blue-400 border-blue-500/30'
+                    : isDark
+                    ? 'bg-slate-800 text-slate-400 border-slate-700'
+                    : 'bg-slate-100 text-slate-600 border-slate-300'
+                }`}
+              >
+                {matchLifecycle === 'COMPLETED' ? getTerminalLifecycleLabel(currentMatch) : matchLifecycle}
+              </span>
+            </div>
 
-            <div className="space-y-3 text-xs">
-              {[
-                { title: 'Wicket Alerts', desc: 'Instant sound & vibration when a wicket falls' },
-                { title: 'Boundary Flash', desc: 'Notify on every 4 or 6' },
-                { title: 'Milestones', desc: 'Notify when batters cross 50 or 100 runs' },
-                { title: 'Rain Delay & Resume', desc: 'Alert when rain pauses or resumes play' },
-              ].map((al, idx) => (
-                <div
-                  key={idx}
-                  className={`flex items-center justify-between p-3 rounded-xl border ${
-                    isDark ? 'bg-slate-800/40 border-slate-700/50' : 'bg-slate-50 border-slate-200'
+            {alertSaveState === 'saving' && (
+              <p className="text-[11px] font-mono text-cyan-400">Saving match alert preference...</p>
+            )}
+            {alertSaveState === 'saved' && (
+              <p className="text-[11px] font-mono text-emerald-400 flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Saved for {currentMatch.teamA.shortName} vs {currentMatch.teamB.shortName}</span>
+              </p>
+            )}
+            {alertSaveState === 'error' && alertSaveError && (
+              <div className="p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-red-300 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+                <span>{alertSaveError}</span>
+              </div>
+            )}
+
+            {/* UPCOMING: Match-start reminder ONLY */}
+            {matchLifecycle === 'UPCOMING' && (
+              <div className="space-y-3 text-xs">
+                <label
+                  className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors ${
+                    isDark
+                      ? 'bg-slate-800/40 border-slate-700/60 hover:border-cyan-500/40'
+                      : 'bg-slate-50 border-slate-200 hover:border-cyan-500/50'
                   }`}
                 >
                   <div>
-                    <span className="font-bold block">{al.title}</span>
-                    <span className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>{al.desc}</span>
+                    <span className="font-bold block">Match-Start Reminder</span>
+                    <span className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                      Notify when {currentMatch.teamA.shortName} vs {currentMatch.teamB.shortName} is about to begin.
+                    </span>
                   </div>
                   <input
                     type="checkbox"
-                    defaultChecked
-                    className={`w-4 h-4 rounded text-cyan-500 focus:ring-cyan-400 ${
+                    checked={Boolean(resolvedAlerts.matchStart)}
+                    disabled={alertsLoading || alertSaveState === 'saving'}
+                    onChange={() => handleToggleMatchAlert('matchStart')}
+                    className={`w-4 h-4 rounded text-cyan-500 focus:ring-cyan-400 shrink-0 ${
                       isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-300'
                     }`}
                   />
+                </label>
+
+                <div
+                  className={`p-3.5 rounded-xl border flex items-start gap-2.5 text-[11px] ${
+                    isDark
+                      ? 'bg-blue-500/10 border-blue-500/25 text-blue-200'
+                      : 'bg-blue-50 border-blue-200 text-blue-900'
+                  }`}
+                >
+                  <Clock className="w-4 h-4 shrink-0 mt-0.5 text-blue-400" />
+                  <span>
+                    Live-event alerts (wickets, fours, sixes, milestones, rain delay, and match resumption) become available once this match begins.
+                  </span>
                 </div>
-              ))}
-            </div>
+              </div>
+            )}
+
+            {/* LIVE / INTERRUPTED: Full per-match live-event controls */}
+            {matchLifecycle === 'LIVE' && (
+              <div className="space-y-2.5 text-xs">
+                {(
+                  [
+                    {
+                      key: 'wicket' as MatchAlertEventKey,
+                      title: 'Wickets',
+                      desc: 'Alert immediately when a wicket falls',
+                    },
+                    {
+                      key: 'fours' as MatchAlertEventKey,
+                      title: 'Fours (4s)',
+                      desc: 'Alert when a batter hits a four',
+                    },
+                    {
+                      key: 'sixes' as MatchAlertEventKey,
+                      title: 'Sixes (6s)',
+                      desc: 'Alert when a batter hits a six',
+                    },
+                    {
+                      key: 'milestones' as MatchAlertEventKey,
+                      title: 'Milestones (50s & 100s)',
+                      desc: 'Notify when batters reach half-centuries or centuries',
+                    },
+                    {
+                      key: 'rainDelay' as MatchAlertEventKey,
+                      title: 'Rain Delay',
+                      desc: 'Alert if weather or covers interrupt play',
+                    },
+                    {
+                      key: 'playResumed' as MatchAlertEventKey,
+                      title: 'Match Resumption',
+                      desc: 'Notify when play resumes after an interruption',
+                    },
+                    {
+                      key: 'matchResult' as MatchAlertEventKey,
+                      title: 'Match Result',
+                      desc: 'Alert when this match concludes',
+                    },
+                  ]
+                ).map((al) => (
+                  <label
+                    key={al.key}
+                    className={`flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
+                      isDark
+                        ? 'bg-slate-800/40 border-slate-700/50 hover:border-cyan-500/40'
+                        : 'bg-slate-50 border-slate-200 hover:border-cyan-500/50'
+                    }`}
+                  >
+                    <div>
+                      <span className="font-bold block">{al.title}</span>
+                      <span className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                        {al.desc}
+                      </span>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(resolvedAlerts[al.key])}
+                      disabled={alertsLoading || alertSaveState === 'saving'}
+                      onChange={() => handleToggleMatchAlert(al.key)}
+                      className={`w-4 h-4 rounded text-cyan-500 focus:ring-cyan-400 shrink-0 ${
+                        isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-300'
+                      }`}
+                    />
+                  </label>
+                ))}
+              </div>
+            )}
+
+            {/* COMPLETED / TERMINAL: Read-only ended state — no active subscriptions */}
+            {matchLifecycle === 'COMPLETED' && (
+              <div
+                className={`p-4 rounded-2xl border space-y-2 text-xs ${
+                  isDark
+                    ? 'bg-slate-900/60 border-slate-700/80 text-slate-300'
+                    : 'bg-slate-50 border-slate-200 text-slate-700'
+                }`}
+              >
+                <div className="flex items-center gap-2 font-bold">
+                  <CheckCircle2 className="w-4 h-4 text-slate-400 shrink-0" />
+                  <span>Alerts stopped — {getTerminalLifecycleLabel(currentMatch)}</span>
+                </div>
+                {(currentMatch.result || currentMatch.statusText) && (
+                  <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                    Outcome: {currentMatch.result || currentMatch.statusText}
+                  </p>
+                )}
+                <p className={`text-[11px] leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                  This match has reached a terminal state, so it has been removed from active alerts and will not trigger future notifications. Full scorecard and match history remain available in Overview, Scorecard, and Commentary.
+                </p>
+              </div>
+            )}
           </div>
         </div>
       )}

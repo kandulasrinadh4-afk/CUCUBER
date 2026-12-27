@@ -13,23 +13,55 @@ import {
   Check,
   Smartphone,
   Vibrate,
+  ChevronRight,
+  Clock,
 } from 'lucide-react';
-import { UserProfile, AlertPreferences } from '../types';
+import { MatchAlertPreference, MatchData, UserProfile, AlertPreferences } from '../types';
 import { DEFAULT_USER } from '../data/mockData';
 import { auth } from '../lib/firebase';
 import { updateUserPreferences } from '../services/userService';
+import {
+  getActiveMatchAlertSubscriptions,
+  getStableMatchId,
+} from '../utils/matchAlertLifecycle';
 
 interface AlertsViewProps {
   user: UserProfile;
   setUser: React.Dispatch<React.SetStateAction<UserProfile>>;
+  matches?: MatchData[];
+  onOpenMatchAlerts?: (match: MatchData) => void;
+  onUpdateMatchAlert?: (
+    match: MatchData,
+    patch: Partial<MatchAlertPreference>
+  ) => Promise<void> | void;
 }
 
-export const AlertsView: React.FC<AlertsViewProps> = ({ user, setUser }) => {
+export const AlertsView: React.FC<AlertsViewProps> = ({
+  user,
+  setUser,
+  matches = [],
+  onOpenMatchAlerts,
+  onUpdateMatchAlert,
+}) => {
   const [activePreview, setActivePreview] = useState<string | null>(null);
 
   const isDark = user.theme === 'dark';
   const prefs = user.preferences || DEFAULT_USER.preferences;
   const events = prefs.events || DEFAULT_USER.preferences.events;
+  const activeSubscriptions = getActiveMatchAlertSubscriptions(matches, user.matchAlerts);
+
+  const getEnabledLiveLabels = (pref?: MatchAlertPreference): string[] => {
+    if (!pref) return [];
+    const labels: string[] = [];
+    if (pref.wicket) labels.push('Wickets');
+    if (pref.fours) labels.push('Fours');
+    if (pref.sixes) labels.push('Sixes');
+    if (pref.milestones) labels.push('Milestones');
+    if (pref.rainDelay) labels.push('Rain');
+    if (pref.playResumed) labels.push('Resume');
+    if (pref.matchResult) labels.push('Result');
+    return labels;
+  };
 
   const updatePreset = (preset: AlertPreferences['preset']) => {
     let newEvents = { ...events };
@@ -209,8 +241,137 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ user, setUser }) => {
         </div>
         <h1 className="text-2xl font-extrabold tracking-tight">Notification & Alert Rules</h1>
         <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600 font-medium'}`}>
-          Tailor real-time push triggers, sound alerts, and busy mode behavior for all live matches.
+          Manage active match subscriptions and global alert rules independently. Completed, abandoned, cancelled, and no-result matches are automatically removed from active alerts.
         </p>
+      </div>
+
+      {/* Active Match Alert Subscriptions (UPCOMING & LIVE only — COMPLETED excluded) */}
+      <div
+        className={`p-5 rounded-3xl border space-y-4 ${
+          isDark ? 'bg-[#091b2e] border-slate-800' : 'bg-white border-slate-200 shadow-xs'
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Radio className={`w-4 h-4 ${isDark ? 'text-cyan-400' : 'text-cyan-700'}`} />
+            <h2 className="font-bold text-sm">Active Match Alerts</h2>
+          </div>
+          <span
+            className={`text-[11px] font-mono ${
+              isDark ? 'text-slate-400' : 'text-slate-600'
+            }`}
+          >
+            {activeSubscriptions.live.length} Live · {activeSubscriptions.upcoming.length} Upcoming
+          </span>
+        </div>
+
+        {activeSubscriptions.live.length === 0 && activeSubscriptions.upcoming.length === 0 ? (
+          <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+            No active match subscriptions right now. Open any upcoming or live match in Matches and choose the <strong>Match Alerts</strong> tab to customize alerts for that match.
+          </p>
+        ) : (
+          <div className="space-y-4">
+            {activeSubscriptions.live.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-red-400">
+                  Live Matches
+                </p>
+                {activeSubscriptions.live.map((m) => {
+                  const id = getStableMatchId(m);
+                  const pref = user.matchAlerts?.[id];
+                  const tags = getEnabledLiveLabels(pref);
+                  return (
+                    <div
+                      key={id}
+                      className={`p-3 rounded-2xl border flex items-center justify-between gap-3 ${
+                        isDark ? 'bg-slate-800/40 border-slate-700/60' : 'bg-slate-50 border-slate-200'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onOpenMatchAlerts?.(m)}
+                        className="text-left min-w-0 flex-1"
+                      >
+                        <p className="font-bold text-xs truncate">
+                          {m.teamA.name} vs {m.teamB.name}
+                        </p>
+                        <p className={`text-[10px] truncate ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                          {tags.join(' · ') || 'Live alerts active'}
+                        </p>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenMatchAlerts?.(m)}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 shrink-0 ${
+                          isDark ? 'bg-slate-900 text-cyan-300 border border-slate-700' : 'bg-white text-cyan-800 border border-slate-300'
+                        }`}
+                      >
+                        <span>Manage</span>
+                        <ChevronRight className="w-3 h-3" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {activeSubscriptions.upcoming.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-blue-400 flex items-center gap-1">
+                  <Clock className="w-3 h-3" />
+                  <span>Upcoming Match-Start Reminders</span>
+                </p>
+                {activeSubscriptions.upcoming.map((m) => {
+                  const id = getStableMatchId(m);
+                  return (
+                    <div
+                      key={id}
+                      className={`p-3 rounded-2xl border flex items-center justify-between gap-3 ${
+                        isDark ? 'bg-slate-800/40 border-slate-700/60' : 'bg-slate-50 border-slate-200'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onOpenMatchAlerts?.(m)}
+                        className="text-left min-w-0 flex-1"
+                      >
+                        <p className="font-bold text-xs truncate">
+                          {m.teamA.name} vs {m.teamB.name}
+                        </p>
+                        <p className={`text-[10px] truncate ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                          Match-start reminder enabled · Live alerts activate at start
+                        </p>
+                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {onUpdateMatchAlert && (
+                          <button
+                            type="button"
+                            onClick={() => onUpdateMatchAlert(m, { matchStart: false })}
+                            className={`px-2 py-1.5 rounded-lg text-[10px] font-bold border ${
+                              isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-300 text-slate-700 hover:bg-slate-100'
+                            }`}
+                          >
+                            Disable
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => onOpenMatchAlerts?.(m)}
+                          className={`px-2 py-1.5 rounded-lg text-[10px] font-bold flex items-center gap-0.5 ${
+                            isDark ? 'bg-slate-900 text-cyan-300 border border-slate-700' : 'bg-white text-cyan-800 border border-slate-300'
+                          }`}
+                        >
+                          <span>View</span>
+                          <ChevronRight className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Alert Presets Grid */}
@@ -269,15 +430,21 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ user, setUser }) => {
             </div>
           </div>
           <button
-            onClick={() =>
+            onClick={() => {
+              const nextBusy = !prefs.busyMode;
               setUser((prev) => ({
                 ...prev,
                 preferences: {
                   ...prev.preferences,
-                  busyMode: !prev.preferences.busyMode,
+                  busyMode: nextBusy,
                 },
-              }))
-            }
+              }));
+              if (auth.currentUser?.uid) {
+                updateUserPreferences(auth.currentUser.uid, {
+                  busyModeEnabled: nextBusy,
+                }).catch((err) => console.warn('Could not sync busy mode to Firestore:', err));
+              }
+            }}
             className={`w-12 h-6 rounded-full transition-colors relative shrink-0 p-0 focus:outline-none ${
               prefs.busyMode ? 'bg-amber-500' : 'bg-slate-400'
             }`}
