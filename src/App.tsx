@@ -529,6 +529,19 @@ export function App() {
 
               const persistedMatchAlerts = profile.preferences?.matchAlerts || {};
               matchAlertsRef.current = persistedMatchAlerts;
+              const notifPrefs = profile.preferences?.notificationPreferences;
+              const rawPreset = profile.preferences?.defaultAlertPreset;
+              const mappedPreset: UserProfile['preferences']['preset'] =
+                rawPreset === 'essential' ||
+                rawPreset === 'balanced' ||
+                rawPreset === 'everything' ||
+                rawPreset === 'custom'
+                  ? rawPreset
+                  : rawPreset === 'all'
+                  ? 'everything'
+                  : rawPreset === 'key' || rawPreset === 'wickets'
+                  ? 'essential'
+                  : 'balanced';
 
               setUser({
                 name: profile.displayName || firebaseUser.displayName || 'Cricket Fan',
@@ -541,22 +554,23 @@ export function App() {
                 masterclassProgress: profile.masterclassProgress || DEFAULT_USER.masterclassProgress,
                 matchAlerts: persistedMatchAlerts,
                 preferences: {
-                  preset: (profile.preferences?.defaultAlertPreset as any) || 'balanced',
-                  busyMode: profile.preferences?.busyModeEnabled || false,
-                  soundEnabled: profile.preferences?.notificationPreferences?.sound ?? true,
-                  vibrationEnabled: true,
+                  preset: mappedPreset,
+                  busyMode: Boolean(profile.preferences?.busyModeEnabled),
+                  pushEnabled: notifPrefs?.push ?? true,
+                  soundEnabled: notifPrefs?.sound ?? true,
+                  vibrationEnabled: notifPrefs?.haptics ?? true,
                   quietHours: { enabled: false, start: '23:00', end: '07:00' },
                   events: {
                     matchStart: true,
                     toss: true,
-                    matchResult: profile.preferences?.notificationPreferences?.matchResult ?? true,
-                    wicket: profile.preferences?.notificationPreferences?.wickets ?? true,
-                    halfCentury: profile.preferences?.notificationPreferences?.milestones ?? true,
-                    century: profile.preferences?.notificationPreferences?.milestones ?? true,
-                    boundaries: profile.preferences?.notificationPreferences?.boundaries ?? false,
-                    rainDelay: profile.preferences?.notificationPreferences?.rainDelays ?? true,
-                    playResumed: true,
-                    criticalOvers: true,
+                    matchResult: notifPrefs?.matchResult ?? true,
+                    wicket: notifPrefs?.wickets ?? true,
+                    halfCentury: notifPrefs?.halfCentury ?? notifPrefs?.milestones ?? true,
+                    century: notifPrefs?.milestones ?? true,
+                    boundaries: notifPrefs?.boundaries ?? false,
+                    rainDelay: notifPrefs?.rainDelays ?? true,
+                    playResumed: notifPrefs?.playResumed ?? true,
+                    criticalOvers: notifPrefs?.criticalOvers ?? true,
                   },
                 },
               });

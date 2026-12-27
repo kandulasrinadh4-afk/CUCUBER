@@ -161,6 +161,7 @@ export interface AlertPreset {
 export interface AlertPreferences {
   preset: AlertPreset['id'];
   busyMode: boolean;
+  pushEnabled?: boolean;
   soundEnabled: boolean;
   vibrationEnabled: boolean;
   quietHours: { enabled: boolean; start: string; end: string };
@@ -259,16 +260,21 @@ export type AuthScreenType = 'none' | 'signin' | 'signup' | 'otp' | 'reset-passw
 export interface FirestoreUserPreferences {
   theme: 'dark' | 'light';
   language: string;
-  defaultAlertPreset: 'balanced' | 'all' | 'key' | 'wickets';
+  defaultAlertPreset: 'essential' | 'balanced' | 'everything' | 'custom' | 'all' | 'key' | 'wickets';
   busyModeEnabled: boolean;
   notificationPreferences: {
     wickets: boolean;
     milestones: boolean;
+    halfCentury?: boolean;
     rainDelays: boolean;
+    playResumed?: boolean;
+    criticalOvers?: boolean;
     inningsBreak: boolean;
     matchResult: boolean;
     hourlyDigest: boolean;
     sound: boolean;
+    push?: boolean;
+    haptics?: boolean;
     boundaries?: boolean;
   };
   newsPreferences: {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Bell,
   Volume2,
@@ -44,11 +44,38 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
   onUpdateMatchAlert,
 }) => {
   const [activePreview, setActivePreview] = useState<string | null>(null);
+  const [globalSaveError, setGlobalSaveError] = useState<string | null>(null);
+  const [globalSaveStatus, setGlobalSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
 
   const isDark = user.theme === 'dark';
   const prefs = user.preferences || DEFAULT_USER.preferences;
   const events = prefs.events || DEFAULT_USER.preferences.events;
   const activeSubscriptions = getActiveMatchAlertSubscriptions(matches, user.matchAlerts);
+
+  // Track latest preferences synchronously so rapid consecutive clicks never read stale closures
+  const latestPrefsRef = useRef<AlertPreferences>(prefs);
+  useEffect(() => {
+    latestPrefsRef.current = user.preferences || DEFAULT_USER.preferences;
+  }, [user.preferences]);
+
+  const savedStatusTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    return () => {
+      if (savedStatusTimerRef.current !== null) {
+        window.clearTimeout(savedStatusTimerRef.current);
+      }
+    };
+  }, []);
+
+  const markSaved = () => {
+    setGlobalSaveStatus('saved');
+    if (savedStatusTimerRef.current !== null) {
+      window.clearTimeout(savedStatusTimerRef.current);
+    }
+    savedStatusTimerRef.current = window.setTimeout(() => {
+      setGlobalSaveStatus((prev) => (prev === 'saved' ? 'idle' : prev));
+    }, 1500);
+  };
 
   const getEnabledLiveLabels = (pref?: MatchAlertPreference): string[] => {
     if (!pref) return [];
@@ -63,10 +90,25 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
     return labels;
   };
 
-  const updatePreset = (preset: AlertPreferences['preset']) => {
-    let newEvents = { ...events };
+  const EVENT_TO_FIRESTORE_KEY: Partial<Record<keyof AlertPreferences['events'], 'wickets' | 'halfCentury' | 'milestones' | 'boundaries' | 'rainDelays' | 'playResumed' | 'criticalOvers' | 'matchResult'>> = {
+    wicket: 'wickets',
+    halfCentury: 'halfCentury',
+    century: 'milestones',
+    boundaries: 'boundaries',
+    rainDelay: 'rainDelays',
+    playResumed: 'playResumed',
+    criticalOvers: 'criticalOvers',
+    matchResult: 'matchResult',
+  };
+
+  const updatePreset = async (preset: AlertPreferences['preset']) => {
+    const prevPrefs = latestPrefsRef.current;
+    const prevEvents = prevPrefs.events || DEFAULT_USER.preferences.events;
+    let newEvents = { ...prevEvents };
+
     if (preset === 'essential') {
       newEvents = {
+        ...prevEvents,
         matchStart: true,
         toss: false,
         matchResult: true,
@@ -80,6 +122,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
       };
     } else if (preset === 'balanced') {
       newEvents = {
+        ...prevEvents,
         matchStart: true,
         toss: true,
         matchResult: true,
@@ -93,6 +136,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
       };
     } else if (preset === 'everything') {
       newEvents = {
+        ...prevEvents,
         matchStart: true,
         toss: true,
         matchResult: true,
@@ -106,6 +150,13 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
       };
     }
 
+    const nextPrefs: AlertPreferences = {
+      ...prevPrefs,
+      preset,
+      events: newEvents,
+    };
+    latestPrefsRef.current = nextPrefs;
+
     setUser((prev) => ({
       ...prev,
       preferences: {
@@ -116,27 +167,66 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
     }));
 
     if (auth.currentUser?.uid) {
-      updateUserPreferences(auth.currentUser.uid, {
-        defaultAlertPreset: (preset === 'custom' ? 'balanced' : preset) as any,
-        notificationPreferences: {
-          wickets: newEvents.wicket,
-          milestones: newEvents.century,
-          rainDelays: newEvents.rainDelay,
-          inningsBreak: true,
-          matchResult: newEvents.matchResult,
-          hourlyDigest: true,
-          sound: user.preferences?.soundEnabled ?? true,
-          boundaries: newEvents.boundaries,
-        },
-      }).catch((err) => console.warn('Could not sync alert preset to Firestore:', err));
+      setGlobalSaveError(null);
+      setGlobalSaveStatus('saving');
+      try {
+        if (preset === 'custom') {
+          await updateUserPreferences(auth.currentUser.uid, {
+            defaultAlertPreset: 'custom',
+          });
+        } else {
+          await updateUserPreferences(auth.currentUser.uid, {
+            defaultAlertPreset: preset,
+            notificationPreferences: {
+              wickets: newEvents.wicket,
+              halfCentury: newEvents.halfCentury,
+              milestones: newEvents.century,
+              boundaries: newEvents.boundaries,
+              rainDelays: newEvents.rainDelay,
+              playResumed: newEvents.playResumed,
+              criticalOvers: newEvents.criticalOvers,
+              matchResult: newEvents.matchResult,
+            },
+          });
+        }
+        markSaved();
+      } catch (err: any) {
+        console.warn('Could not sync alert preset to Firestore:', err);
+        latestPrefsRef.current = {
+          ...latestPrefsRef.current,
+          preset: prevPrefs.preset,
+          events: prevEvents,
+        };
+        setUser((prev) => ({
+          ...prev,
+          preferences: {
+            ...prev.preferences,
+            preset: prevPrefs.preset,
+            events: prevEvents,
+          },
+        }));
+        setGlobalSaveStatus('idle');
+        setGlobalSaveError(err?.message || 'Could not save alert preset. Changes were reverted.');
+      }
     }
   };
 
-  const toggleEvent = (key: keyof AlertPreferences['events']) => {
-    const currentEvents = user.preferences?.events || DEFAULT_USER.preferences.events;
+  const toggleEvent = async (key: keyof AlertPreferences['events']) => {
+    const prevPrefs = latestPrefsRef.current;
+    const prevEvents = prevPrefs.events || DEFAULT_USER.preferences.events;
+    const prevValue = Boolean(prevEvents[key]);
+    const nextValue = !prevValue;
+    const prevPreset = prevPrefs.preset;
+
     const updatedEvents = {
-      ...currentEvents,
-      [key]: !currentEvents[key],
+      ...prevEvents,
+      [key]: nextValue,
+    };
+
+    latestPrefsRef.current = {
+      ...prevPrefs,
+      preset: 'custom',
+      events: updatedEvents,
     };
 
     setUser((prev) => ({
@@ -144,23 +234,144 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
       preferences: {
         ...prev.preferences,
         preset: 'custom',
-        events: updatedEvents,
+        events: {
+          ...(prev.preferences?.events || DEFAULT_USER.preferences.events),
+          [key]: nextValue,
+        },
+      },
+    }));
+
+    const firestoreKey = EVENT_TO_FIRESTORE_KEY[key];
+    if (auth.currentUser?.uid && firestoreKey) {
+      setGlobalSaveError(null);
+      setGlobalSaveStatus('saving');
+      try {
+        await updateUserPreferences(auth.currentUser.uid, {
+          defaultAlertPreset: 'custom',
+          notificationPreferences: {
+            [firestoreKey]: nextValue,
+          },
+        });
+        markSaved();
+      } catch (err: any) {
+        console.warn('Could not sync alert event to Firestore:', err);
+        latestPrefsRef.current = {
+          ...latestPrefsRef.current,
+          preset: prevPreset,
+          events: {
+            ...(latestPrefsRef.current.events || DEFAULT_USER.preferences.events),
+            [key]: prevValue,
+          },
+        };
+        setUser((prev) => ({
+          ...prev,
+          preferences: {
+            ...prev.preferences,
+            preset: prevPreset,
+            events: {
+              ...(prev.preferences?.events || DEFAULT_USER.preferences.events),
+              [key]: prevValue,
+            },
+          },
+        }));
+        setGlobalSaveStatus('idle');
+        setGlobalSaveError(err?.message || 'Could not save alert preference. Changes were reverted.');
+      }
+    }
+  };
+
+  const toggleDeliveryChannel = async (
+    field: 'pushEnabled' | 'soundEnabled' | 'vibrationEnabled',
+    firestoreKey: 'push' | 'sound' | 'haptics'
+  ) => {
+    const prevPrefs = latestPrefsRef.current;
+    const prevValue = prevPrefs[field] ?? true;
+    const nextValue = !prevValue;
+
+    latestPrefsRef.current = {
+      ...prevPrefs,
+      [field]: nextValue,
+    };
+
+    setUser((prev) => ({
+      ...prev,
+      preferences: {
+        ...prev.preferences,
+        [field]: nextValue,
       },
     }));
 
     if (auth.currentUser?.uid) {
-      updateUserPreferences(auth.currentUser.uid, {
-        notificationPreferences: {
-          wickets: updatedEvents.wicket,
-          milestones: updatedEvents.century,
-          rainDelays: updatedEvents.rainDelay,
-          inningsBreak: true,
-          matchResult: updatedEvents.matchResult,
-          hourlyDigest: true,
-          sound: user.preferences?.soundEnabled ?? true,
-          boundaries: updatedEvents.boundaries,
-        },
-      }).catch((err) => console.warn('Could not sync alert event to Firestore:', err));
+      setGlobalSaveError(null);
+      setGlobalSaveStatus('saving');
+      try {
+        await updateUserPreferences(auth.currentUser.uid, {
+          notificationPreferences: {
+            [firestoreKey]: nextValue,
+          },
+        });
+        markSaved();
+      } catch (err: any) {
+        console.warn(`Could not sync ${firestoreKey} delivery channel to Firestore:`, err);
+        latestPrefsRef.current = {
+          ...latestPrefsRef.current,
+          [field]: prevValue,
+        };
+        setUser((prev) => ({
+          ...prev,
+          preferences: {
+            ...prev.preferences,
+            [field]: prevValue,
+          },
+        }));
+        setGlobalSaveStatus('idle');
+        setGlobalSaveError(err?.message || 'Could not save delivery channel preference. Changes were reverted.');
+      }
+    }
+  };
+
+  const toggleBusyMode = async () => {
+    const prevPrefs = latestPrefsRef.current;
+    const prevBusy = Boolean(prevPrefs.busyMode);
+    const nextBusy = !prevBusy;
+
+    latestPrefsRef.current = {
+      ...prevPrefs,
+      busyMode: nextBusy,
+    };
+
+    setUser((prev) => ({
+      ...prev,
+      preferences: {
+        ...prev.preferences,
+        busyMode: nextBusy,
+      },
+    }));
+
+    if (auth.currentUser?.uid) {
+      setGlobalSaveError(null);
+      setGlobalSaveStatus('saving');
+      try {
+        await updateUserPreferences(auth.currentUser.uid, {
+          busyModeEnabled: nextBusy,
+        });
+        markSaved();
+      } catch (err: any) {
+        console.warn('Could not sync busy mode to Firestore:', err);
+        latestPrefsRef.current = {
+          ...latestPrefsRef.current,
+          busyMode: prevBusy,
+        };
+        setUser((prev) => ({
+          ...prev,
+          preferences: {
+            ...prev.preferences,
+            busyMode: prevBusy,
+          },
+        }));
+        setGlobalSaveStatus('idle');
+        setGlobalSaveError(err?.message || 'Could not save Busy Mode setting. Changes were reverted.');
+      }
     }
   };
 
@@ -243,6 +454,25 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
         <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600 font-medium'}`}>
           Manage active match subscriptions and global alert rules independently. Completed, abandoned, cancelled, and no-result matches are automatically removed from active alerts.
         </p>
+        {globalSaveError && (
+          <div
+            role="alert"
+            className={`mt-2 p-3 rounded-2xl border text-xs font-medium flex items-center justify-between gap-2 ${
+              isDark
+                ? 'bg-red-950/30 border-red-500/40 text-red-300'
+                : 'bg-red-50 border-red-300 text-red-800'
+            }`}
+          >
+            <span>{globalSaveError}</span>
+            <button
+              type="button"
+              onClick={() => setGlobalSaveError(null)}
+              className="text-[11px] font-bold underline shrink-0"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Active Match Alert Subscriptions (UPCOMING & LIVE only — COMPLETED excluded) */}
@@ -376,9 +606,22 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
 
       {/* Alert Presets Grid */}
       <div className="space-y-3">
-        <label className={`block text-xs font-mono font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-700 font-extrabold'}`}>
-          1. Select Alert Preset:
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label className={`block text-xs font-mono font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-700 font-extrabold'}`}>
+            1. Select Alert Preset:
+          </label>
+          {globalSaveStatus === 'saving' && (
+            <span className={`text-[11px] font-mono ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+              Saving...
+            </span>
+          )}
+          {globalSaveStatus === 'saved' && (
+            <span className={`text-[11px] font-mono flex items-center gap-1 ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              Saved
+            </span>
+          )}
+        </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
             { id: 'essential', title: 'Essential', desc: 'Wickets, Results & Rain' },
@@ -430,21 +673,8 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
             </div>
           </div>
           <button
-            onClick={() => {
-              const nextBusy = !prefs.busyMode;
-              setUser((prev) => ({
-                ...prev,
-                preferences: {
-                  ...prev.preferences,
-                  busyMode: nextBusy,
-                },
-              }));
-              if (auth.currentUser?.uid) {
-                updateUserPreferences(auth.currentUser.uid, {
-                  busyModeEnabled: nextBusy,
-                }).catch((err) => console.warn('Could not sync busy mode to Firestore:', err));
-              }
-            }}
+            type="button"
+            onClick={toggleBusyMode}
             className={`w-12 h-6 rounded-full transition-colors relative shrink-0 p-0 focus:outline-none ${
               prefs.busyMode ? 'bg-amber-500' : 'bg-slate-400'
             }`}
@@ -468,39 +698,57 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
           2. Delivery Channels & Preferences
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${isDark ? 'bg-slate-800/40 border-slate-700/50' : 'bg-slate-50 border-slate-200'}`}>
+          <div
+            onClick={() => toggleDeliveryChannel('pushEnabled', 'push')}
+            className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition-all ${isDark ? 'bg-slate-800/40 border-slate-700/50 hover:border-cyan-500/40' : 'bg-slate-50 border-slate-200 hover:border-cyan-500/50'}`}
+          >
             <div className="flex items-center gap-2">
               <Smartphone className={`w-4 h-4 ${isDark ? 'text-cyan-400' : 'text-cyan-700'}`} />
               <span className="font-bold text-xs">Push Notifications</span>
             </div>
             <input
               type="checkbox"
-              defaultChecked
-              className="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-400 bg-slate-100 border-slate-300"
+              checked={prefs.pushEnabled ?? true}
+              onClick={(e) => e.stopPropagation()}
+              onChange={() => toggleDeliveryChannel('pushEnabled', 'push')}
+              aria-label="Push Notifications"
+              className="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-400 bg-slate-100 border-slate-300 cursor-pointer"
             />
           </div>
 
-          <div className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${isDark ? 'bg-slate-800/40 border-slate-700/50' : 'bg-slate-50 border-slate-200'}`}>
+          <div
+            onClick={() => toggleDeliveryChannel('soundEnabled', 'sound')}
+            className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition-all ${isDark ? 'bg-slate-800/40 border-slate-700/50 hover:border-cyan-500/40' : 'bg-slate-50 border-slate-200 hover:border-cyan-500/50'}`}
+          >
             <div className="flex items-center gap-2">
               <Volume2 className={`w-4 h-4 ${isDark ? 'text-cyan-400' : 'text-cyan-700'}`} />
               <span className="font-bold text-xs">Audio Sirens / Chimes</span>
             </div>
             <input
               type="checkbox"
-              defaultChecked
-              className="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-400 bg-slate-100 border-slate-300"
+              checked={prefs.soundEnabled ?? true}
+              onClick={(e) => e.stopPropagation()}
+              onChange={() => toggleDeliveryChannel('soundEnabled', 'sound')}
+              aria-label="Audio Sirens / Chimes"
+              className="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-400 bg-slate-100 border-slate-300 cursor-pointer"
             />
           </div>
 
-          <div className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${isDark ? 'bg-slate-800/40 border-slate-700/50' : 'bg-slate-50 border-slate-200'}`}>
+          <div
+            onClick={() => toggleDeliveryChannel('vibrationEnabled', 'haptics')}
+            className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition-all ${isDark ? 'bg-slate-800/40 border-slate-700/50 hover:border-cyan-500/40' : 'bg-slate-50 border-slate-200 hover:border-cyan-500/50'}`}
+          >
             <div className="flex items-center gap-2">
               <Vibrate className={`w-4 h-4 ${isDark ? 'text-cyan-400' : 'text-cyan-700'}`} />
               <span className="font-bold text-xs">Device Haptics</span>
             </div>
             <input
               type="checkbox"
-              defaultChecked
-              className="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-400 bg-slate-100 border-slate-300"
+              checked={prefs.vibrationEnabled ?? true}
+              onClick={(e) => e.stopPropagation()}
+              onChange={() => toggleDeliveryChannel('vibrationEnabled', 'haptics')}
+              aria-label="Device Haptics"
+              className="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-400 bg-slate-100 border-slate-300 cursor-pointer"
             />
           </div>
         </div>
@@ -548,8 +796,10 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
               <input
                 type="checkbox"
                 checked={item.key === 'boundaries' ? Boolean(events.boundaries) : (events[item.key as keyof typeof events] ?? true)}
-                onChange={() => {}}
-                className="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-400 bg-slate-100 border-slate-300"
+                onClick={(e) => e.stopPropagation()}
+                onChange={() => toggleEvent(item.key as any)}
+                aria-label={item.title}
+                className="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-400 bg-slate-100 border-slate-300 cursor-pointer"
               />
             </div>
           ))}
@@ -598,8 +848,10 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
               <input
                 type="checkbox"
                 checked={events[item.key as keyof typeof events] ?? true}
-                onChange={() => {}}
-                className="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-400 bg-slate-100 border-slate-300"
+                onClick={(e) => e.stopPropagation()}
+                onChange={() => toggleEvent(item.key as any)}
+                aria-label={item.title}
+                className="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-400 bg-slate-100 border-slate-300 cursor-pointer"
               />
             </div>
           ))}

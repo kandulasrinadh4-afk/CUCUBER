@@ -13,6 +13,8 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { UserProfile } from '../types';
+import { auth } from '../lib/firebase';
+import { updateUserPreferences } from '../services/userService';
 import defaultAvatarImg from '../assets/images/avatar_cricket_fan_1797225722777.jpg';
 import cucuberLogo from '../assets/images/cucuber_logo.jpg';
 
@@ -47,14 +49,34 @@ export const Navbar: React.FC<NavbarProps> = ({
     }));
   };
 
-  const toggleBusyMode = () => {
+  const toggleBusyMode = async () => {
+    const prevBusy = Boolean(user.preferences.busyMode);
+    const nextBusy = !prevBusy;
+
     setUser((prev) => ({
       ...prev,
       preferences: {
         ...prev.preferences,
-        busyMode: !prev.preferences.busyMode,
+        busyMode: nextBusy,
       },
     }));
+
+    if (auth.currentUser?.uid) {
+      try {
+        await updateUserPreferences(auth.currentUser.uid, {
+          busyModeEnabled: nextBusy,
+        });
+      } catch (err) {
+        console.warn('Could not sync busy mode to Firestore:', err);
+        setUser((prev) => ({
+          ...prev,
+          preferences: {
+            ...prev.preferences,
+            busyMode: prevBusy,
+          },
+        }));
+      }
+    }
   };
 
   const navItems: Array<{

@@ -150,6 +150,9 @@ const inFlightProfileEnsures = new Map<string, Promise<FirestoreUserProfile>>();
 // Serializes per-match alert writes per UID to avoid lost updates on rapid toggles.
 const matchAlertWriteQueues = new Map<string, Promise<unknown>>();
 
+// Serializes global preference writes per UID to avoid lost updates on rapid toggles.
+const globalPrefsWriteQueues = new Map<string, Promise<unknown>>();
+
 export const DEFAULT_MASTERCLASS_PROGRESS: MasterclassProgress = {
   completedLessons: [],
   currentLesson: null,
@@ -357,44 +360,84 @@ export async function updateUserProfile(
   }
 }
 
+export type FirestoreUserPreferencesPatch = Omit<
+  Partial<FirestoreUserPreferences>,
+  'notificationPreferences'
+> & {
+  notificationPreferences?: Partial<FirestoreUserPreferences['notificationPreferences']>;
+};
+
 /**
  * Update global user preferences inside the user document in Firestore atomically.
- * Preserves existing preferences and per-match alert entries (`matchAlerts`) unless explicitly provided.
+ * - Deep-merges `notificationPreferences` so single-toggle patches never clobber sibling keys.
+ * - Serializes rapid writes per UID to eliminate lost updates.
+ * - Preserves existing preferences and per-match alert entries (`matchAlerts`) unless explicitly provided.
  */
 export async function updateUserPreferences(
   uid: string,
-  preferencesUpdate: Partial<FirestoreUserPreferences>
+  preferencesUpdate: FirestoreUserPreferencesPatch
 ): Promise<void> {
   if (!uid) throw new Error('User ID required.');
   const path = `users/${uid}`;
+  const prevQueued = globalPrefsWriteQueues.get(uid) || Promise.resolve();
 
-  try {
-    const userRef = doc(db, 'users', uid);
-    await runTransaction(db, async (tx) => {
-      const snap = await tx.get(userRef);
-      if (!snap.exists()) {
-        throw new Error('User profile document missing.');
+  const runWrite = prevQueued
+    .catch(() => undefined)
+    .then(async () => {
+      try {
+        const userRef = doc(db, 'users', uid);
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(userRef);
+          if (!snap.exists()) {
+            throw new Error('User profile document missing.');
+          }
+          const existingData = snap.data() as FirestoreUserProfile;
+          const existingPrefs = existingData.preferences || DEFAULT_USER_PREFERENCES;
+          const existingNotifPrefs =
+            existingPrefs.notificationPreferences || DEFAULT_USER_PREFERENCES.notificationPreferences;
+
+          const mergedNotifPrefs: FirestoreUserPreferences['notificationPreferences'] = {
+            ...existingNotifPrefs,
+          };
+          if (preferencesUpdate.notificationPreferences) {
+            for (const [k, v] of Object.entries(preferencesUpdate.notificationPreferences)) {
+              if (v !== undefined) {
+                (mergedNotifPrefs as Record<string, unknown>)[k] = v;
+              }
+            }
+          }
+
+          const updatedPreferences: FirestoreUserPreferences = {
+            ...existingPrefs,
+          };
+          for (const [k, v] of Object.entries(preferencesUpdate)) {
+            if (k === 'notificationPreferences' || k === 'matchAlerts' || v === undefined) continue;
+            (updatedPreferences as unknown as Record<string, unknown>)[k] = v;
+          }
+          updatedPreferences.notificationPreferences = mergedNotifPrefs;
+          // Never let a global preferences write accidentally overwrite match-specific alerts
+          updatedPreferences.matchAlerts =
+            preferencesUpdate.matchAlerts !== undefined
+              ? preferencesUpdate.matchAlerts
+              : existingPrefs.matchAlerts || {};
+
+          tx.update(userRef, {
+            preferences: updatedPreferences,
+            updatedAt: serverTimestamp(),
+          });
+        });
+      } catch (error) {
+        throw handleFirestoreError(error, OperationType.UPDATE, path);
       }
-      const existingData = snap.data() as FirestoreUserProfile;
-      const existingPrefs = existingData.preferences || DEFAULT_USER_PREFERENCES;
-
-      const updatedPreferences: FirestoreUserPreferences = {
-        ...existingPrefs,
-        ...preferencesUpdate,
-        // Never let a global preferences write accidentally overwrite match-specific alerts
-        matchAlerts:
-          preferencesUpdate.matchAlerts !== undefined
-            ? preferencesUpdate.matchAlerts
-            : existingPrefs.matchAlerts || {},
-      };
-
-      tx.update(userRef, {
-        preferences: updatedPreferences,
-        updatedAt: serverTimestamp(),
-      });
     });
-  } catch (error) {
-    throw handleFirestoreError(error, OperationType.UPDATE, path);
+
+  globalPrefsWriteQueues.set(uid, runWrite);
+  try {
+    await runWrite;
+  } finally {
+    if (globalPrefsWriteQueues.get(uid) === runWrite) {
+      globalPrefsWriteQueues.delete(uid);
+    }
   }
 }
 
