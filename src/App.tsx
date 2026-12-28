@@ -35,6 +35,7 @@ import {
   loadGuestMatchAlerts,
   saveGuestMatchAlerts,
 } from './utils/matchAlertLifecycle';
+import { loadGuestGlobalAlerts } from './utils/guestGlobalAlerts';
 import {
   APP_TAB_LABELS,
   AppHistoryState,
@@ -599,12 +600,14 @@ export function App() {
           setAlertsLoading(false);
         }
       } else {
-        // Signed out: isolate guest match alerts in dedicated localStorage key
+        // Signed out: isolate guest match alerts and guest global alert preferences in localStorage
         const guestAlerts = loadGuestMatchAlerts();
+        const guestGlobalPrefs = loadGuestGlobalAlerts(DEFAULT_USER.preferences);
         matchAlertsRef.current = guestAlerts;
         setAuthUid(null);
         setUser({
           ...DEFAULT_USER,
+          preferences: guestGlobalPrefs,
           matchAlerts: guestAlerts,
         });
         setAlertsLoading(false);
@@ -893,6 +896,7 @@ export function App() {
                 matches={matches}
                 onOpenMatchAlerts={(m) => navigateToMatch(m, 'alerts')}
                 onUpdateMatchAlert={handleUpdateMatchAlert}
+                alertsLoading={alertsLoading}
               />
             )}
 

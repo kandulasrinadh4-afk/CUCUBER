@@ -24,6 +24,7 @@ import {
   getActiveMatchAlertSubscriptions,
   getStableMatchId,
 } from '../utils/matchAlertLifecycle';
+import { saveGuestGlobalAlerts } from '../utils/guestGlobalAlerts';
 
 interface AlertsViewProps {
   user: UserProfile;
@@ -34,6 +35,7 @@ interface AlertsViewProps {
     match: MatchData,
     patch: Partial<MatchAlertPreference>
   ) => Promise<void> | void;
+  alertsLoading?: boolean;
 }
 
 export const AlertsView: React.FC<AlertsViewProps> = ({
@@ -42,6 +44,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
   matches = [],
   onOpenMatchAlerts,
   onUpdateMatchAlert,
+  alertsLoading = false,
 }) => {
   const [activePreview, setActivePreview] = useState<string | null>(null);
   const [globalSaveError, setGlobalSaveError] = useState<string | null>(null);
@@ -102,6 +105,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
   };
 
   const updatePreset = async (preset: AlertPreferences['preset']) => {
+    if (alertsLoading) return;
     const prevPrefs = latestPrefsRef.current;
     const prevEvents = prevPrefs.events || DEFAULT_USER.preferences.events;
     let newEvents = { ...prevEvents };
@@ -208,10 +212,14 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
         setGlobalSaveStatus('idle');
         setGlobalSaveError(err?.message || 'Could not save alert preset. Changes were reverted.');
       }
+    } else {
+      saveGuestGlobalAlerts(nextPrefs);
+      markSaved();
     }
   };
 
   const toggleEvent = async (key: keyof AlertPreferences['events']) => {
+    if (alertsLoading) return;
     const prevPrefs = latestPrefsRef.current;
     const prevEvents = prevPrefs.events || DEFAULT_USER.preferences.events;
     const prevValue = Boolean(prevEvents[key]);
@@ -277,6 +285,9 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
         setGlobalSaveStatus('idle');
         setGlobalSaveError(err?.message || 'Could not save alert preference. Changes were reverted.');
       }
+    } else if (!auth.currentUser?.uid) {
+      saveGuestGlobalAlerts(latestPrefsRef.current);
+      markSaved();
     }
   };
 
@@ -284,6 +295,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
     field: 'pushEnabled' | 'soundEnabled' | 'vibrationEnabled',
     firestoreKey: 'push' | 'sound' | 'haptics'
   ) => {
+    if (alertsLoading) return;
     const prevPrefs = latestPrefsRef.current;
     const prevValue = prevPrefs[field] ?? true;
     const nextValue = !prevValue;
@@ -327,10 +339,14 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
         setGlobalSaveStatus('idle');
         setGlobalSaveError(err?.message || 'Could not save delivery channel preference. Changes were reverted.');
       }
+    } else {
+      saveGuestGlobalAlerts(latestPrefsRef.current);
+      markSaved();
     }
   };
 
   const toggleBusyMode = async () => {
+    if (alertsLoading) return;
     const prevPrefs = latestPrefsRef.current;
     const prevBusy = Boolean(prevPrefs.busyMode);
     const nextBusy = !prevBusy;
@@ -372,6 +388,9 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
         setGlobalSaveStatus('idle');
         setGlobalSaveError(err?.message || 'Could not save Busy Mode setting. Changes were reverted.');
       }
+    } else {
+      saveGuestGlobalAlerts(latestPrefsRef.current);
+      markSaved();
     }
   };
 
@@ -474,6 +493,39 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
           </div>
         )}
       </div>
+
+      {alertsLoading && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`p-6 rounded-3xl border space-y-4 ${
+            isDark ? 'bg-[#091b2e] border-slate-800' : 'bg-white border-slate-200 shadow-xs'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-4 h-4 rounded-full border-2 border-cyan-400 border-t-transparent animate-spin shrink-0" />
+            <div>
+              <p className="text-sm font-bold">Loading your saved alert preferences...</p>
+              <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                Global presets, delivery channels, and event rules will appear once your profile finishes loading.
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 animate-pulse">
+            {[0, 1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className={`h-16 rounded-2xl border ${
+                  isDark ? 'bg-slate-800/50 border-slate-700/40' : 'bg-slate-100 border-slate-200'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!alertsLoading && (
+      <>
 
       {/* Active Match Alert Subscriptions (UPCOMING & LIVE only — COMPLETED excluded) */}
       <div
@@ -857,6 +909,8 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
           ))}
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 };

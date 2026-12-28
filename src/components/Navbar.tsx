@@ -15,6 +15,7 @@ import {
 import { UserProfile } from '../types';
 import { auth } from '../lib/firebase';
 import { updateUserPreferences } from '../services/userService';
+import { saveGuestGlobalAlerts } from '../utils/guestGlobalAlerts';
 import defaultAvatarImg from '../assets/images/avatar_cricket_fan_1797225722777.jpg';
 import cucuberLogo from '../assets/images/cucuber_logo.jpg';
 
@@ -76,6 +77,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           },
         }));
       }
+    } else {
+      saveGuestGlobalAlerts({
+        ...user.preferences,
+        busyMode: nextBusy,
+      });
     }
   };
 

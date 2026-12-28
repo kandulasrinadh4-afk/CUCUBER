@@ -11,13 +11,46 @@ import {
   Loader2,
 } from 'lucide-react';
 import { auth } from '../lib/firebase';
-import { updateUserProfile, updateUserPreferences } from '../services/userService';
+import {
+  updateUserProfile,
+  updateUserPreferences,
+  getUserProfile,
+  FirestoreUserPreferencesPatch,
+} from '../services/userService';
 import {
   getAvailableTeamNames,
   getActivePlayersForTeams,
   filterValidPlayersForTeams,
 } from '../services/cricketDataService';
-import { UserProfile } from '../types';
+import { FirestoreUserPreferences, UserProfile } from '../types';
+
+export function buildOnboardingPreferencesPatch(params: {
+  followedTeams: string[];
+  followedPlayers: string[];
+  selectedPreset: 'balanced' | 'all' | 'key' | 'wickets';
+  presetTouched: boolean;
+  existingPreset?: FirestoreUserPreferences['defaultAlertPreset'] | null;
+  profileReadSucceeded?: boolean;
+}): FirestoreUserPreferencesPatch {
+  const patch: FirestoreUserPreferencesPatch = {
+    followedTeams: params.followedTeams,
+    followedPlayers: params.followedPlayers,
+  };
+
+  // Never overwrite an existing user's saved alert preset unless they explicitly chose one here
+  // (and never silently replace 'custom' or write a default if the existing profile could not be read).
+  if (params.profileReadSucceeded === false) {
+    return patch;
+  }
+
+  const hasExistingPreset =
+    typeof params.existingPreset === 'string' && params.existingPreset.trim().length > 0;
+  if (!hasExistingPreset || (params.presetTouched && params.existingPreset !== 'custom')) {
+    patch.defaultAlertPreset = params.selectedPreset;
+  }
+
+  return patch;
+}
 
 interface OnboardingModalProps {
   isOpen: boolean;
@@ -41,7 +74,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     const validInitial = filterValidPlayersForTeams(user.favoritePlayers || ['Virat Kohli'], initialTeams);
     return validInitial;
   });
-  const [alertPreset, setAlertPreset] = useState<'balanced' | 'all' | 'key' | 'wickets'>('balanced');
+  const existingUiPreset = user.preferences?.preset;
+  const [alertPreset, setAlertPreset] = useState<'balanced' | 'all' | 'key' | 'wickets'>(() => {
+    if (existingUiPreset === 'everything') return 'all';
+    if (existingUiPreset === 'essential') return 'wickets';
+    return 'balanced';
+  });
+  const [presetTouched, setPresetTouched] = useState(false);
   const [saving, setSaving] = useState(false);
 
   if (!isOpen) return null;
@@ -70,11 +109,24 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
     if (currentUser?.uid) {
       try {
-        await updateUserPreferences(currentUser.uid, {
+        let profileReadSucceeded = true;
+        let existingPreset: FirestoreUserPreferences['defaultAlertPreset'] | null = null;
+        try {
+          const existingProfile = await getUserProfile(currentUser.uid);
+          existingPreset = existingProfile?.preferences?.defaultAlertPreset ?? null;
+        } catch {
+          profileReadSucceeded = false;
+        }
+        const patch = buildOnboardingPreferencesPatch({
           followedTeams: selectedTeams,
           followedPlayers: selectedPlayers,
-          defaultAlertPreset: alertPreset,
+          selectedPreset: alertPreset,
+          presetTouched,
+          existingPreset,
+          profileReadSucceeded,
         });
+
+        await updateUserPreferences(currentUser.uid, patch);
 
         await updateUserProfile(currentUser.uid, {
           onboardingCompleted: true,
@@ -270,7 +322,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   Choose Alert Level
                 </h4>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Select how often you want to receive push notifications during live matches.
+                  {existingUiPreset === 'custom'
+                    ? 'Your existing Custom alert rules are preserved and will not be overwritten.'
+                    : 'Select how often you want to receive push notifications during live matches.'}
                 </p>
               </div>
 
@@ -292,14 +346,21 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     desc: 'Notified only when a batter gets dismissed',
                   },
                 ].map((preset) => {
-                  const isSelected = alertPreset === preset.id;
+                  const isSelected = existingUiPreset !== 'custom' && alertPreset === preset.id;
                   return (
                     <button
                       key={preset.id}
                       type="button"
-                      onClick={() => setAlertPreset(preset.id as any)}
+                      disabled={existingUiPreset === 'custom'}
+                      onClick={() => {
+                        if (existingUiPreset === 'custom') return;
+                        setPresetTouched(true);
+                        setAlertPreset(preset.id as any);
+                      }}
                       className={`w-full p-3.5 rounded-2xl border text-left flex items-start gap-3 transition-all ${
-                        isSelected
+                        existingUiPreset === 'custom'
+                          ? 'opacity-50 cursor-not-allowed bg-slate-800/40 border-slate-700/60 text-slate-400'
+                          : isSelected
                           ? 'bg-cyan-500/15 border-cyan-400 text-cyan-300'
                           : isDark
                           ? 'bg-slate-800/60 border-slate-700/80 text-slate-300 hover:border-slate-600'
