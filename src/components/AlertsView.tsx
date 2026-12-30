@@ -25,6 +25,7 @@ import {
   getStableMatchId,
 } from '../utils/matchAlertLifecycle';
 import { saveGuestGlobalAlerts } from '../utils/guestGlobalAlerts';
+import { DeviceNotificationsCard } from './DeviceNotificationsCard';
 
 interface AlertsViewProps {
   user: UserProfile;
@@ -804,6 +805,10 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
             />
           </div>
         </div>
+        <DeviceNotificationsCard
+          pushEnabled={prefs.pushEnabled ?? true}
+          isDark={isDark}
+        />
       </div>
 
       {/* Category 1: Batting & Wickets */}

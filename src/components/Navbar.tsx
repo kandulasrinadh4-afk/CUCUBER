@@ -16,6 +16,7 @@ import { UserProfile } from '../types';
 import { auth } from '../lib/firebase';
 import { updateUserPreferences } from '../services/userService';
 import { saveGuestGlobalAlerts } from '../utils/guestGlobalAlerts';
+import { saveThemePreference } from '../utils/theme';
 import defaultAvatarImg from '../assets/images/avatar_cricket_fan_1797225722777.jpg';
 import cucuberLogo from '../assets/images/cucuber_logo.jpg';
 
@@ -43,11 +44,30 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isDark = user.theme === 'dark';
   const busyMode = user.preferences.busyMode;
 
-  const toggleTheme = () => {
+  const toggleTheme = async () => {
+    const prevTheme = user.theme === 'dark' ? 'dark' : 'light';
+    const nextTheme = prevTheme === 'dark' ? 'light' : 'dark';
+
     setUser((prev) => ({
       ...prev,
-      theme: prev.theme === 'dark' ? 'light' : 'dark',
+      theme: nextTheme,
     }));
+    saveThemePreference(nextTheme);
+
+    if (auth.currentUser?.uid) {
+      try {
+        await updateUserPreferences(auth.currentUser.uid, {
+          theme: nextTheme,
+        });
+      } catch (err) {
+        console.warn('Could not sync theme preference to Firestore:', err);
+        setUser((prev) => ({
+          ...prev,
+          theme: prevTheme,
+        }));
+        saveThemePreference(prevTheme);
+      }
+    }
   };
 
   const toggleBusyMode = async () => {
@@ -103,7 +123,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      {/* 1. STICKY TOP BAR — 3-Zone Desktop Layout, Compact Mobile/Tablet Utility Header */}
+      {/* 1. STICKY TOP UTILITY HEADER — Brand & Utility Controls Only */}
       <header
         className={`sticky top-0 z-40 w-full border-b backdrop-blur-md transition-colors duration-200 ${
           isDark
@@ -111,7 +131,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             : 'bg-white/92 border-slate-200/90 text-slate-900'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
@@ -133,53 +153,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
           </button>
 
-          {/* Zone 2: Desktop Primary Navigation (1024px+) */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden lg:flex items-center justify-center gap-1 xl:gap-2 flex-1 min-w-0"
-          >
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`cricket-tap relative px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 ${
-                    isActive
-                      ? isDark
-                        ? 'text-cyan-300 bg-cyan-500/12'
-                        : 'text-cyan-800 bg-cyan-50'
-                      : isDark
-                      ? 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-                      : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100'
-                  }`}
-                >
-                  <Icon
-                    className={`w-4 h-4 shrink-0 ${
-                      isActive
-                        ? isDark
-                          ? 'text-cyan-400 cricket-nav-pop'
-                          : 'text-cyan-700 cricket-nav-pop'
-                        : 'opacity-80'
-                    }`}
-                  />
-                  <span>{item.label}</span>
-                  {isActive && (
-                    <span
-                      className={`cricket-nav-indicator absolute bottom-0 left-3 right-3 h-0.5 rounded-full ${
-                        isDark ? 'bg-cyan-400' : 'bg-cyan-600'
-                      }`}
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Zone 3: Compact Utility Controls */}
+          {/* Zone 2: Compact Utility Controls */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {/* Busy Mode Quick Toggle */}
             <button
@@ -285,17 +259,17 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </header>
 
-      {/* 2. MOBILE & TABLET BOTTOM DOCK (Below 1024px only, safe-area-aware, zero overflow) */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 pointer-events-none px-2 sm:px-4 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] md:pb-4">
+      {/* 2. FLOATING BOTTOM PRIMARY NAVIGATION DOCK (All screen sizes, fixed & safe-area-aware) */}
+      <div className="fixed bottom-0 inset-x-0 z-40 pointer-events-none px-2 sm:px-4 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] md:pb-4 lg:pb-5">
         <nav
-          aria-label="Mobile and tablet navigation"
-          className={`pointer-events-auto mx-auto w-full max-w-2xl rounded-2xl border backdrop-blur-xl shadow-2xl transition-colors duration-200 ${
+          aria-label="Primary navigation"
+          className={`pointer-events-auto mx-auto w-full max-w-2xl lg:w-fit lg:max-w-4xl rounded-2xl border backdrop-blur-xl shadow-2xl transition-colors duration-200 ${
             isDark
               ? 'bg-[#091b2e]/95 border-slate-700/80 text-white shadow-black/60'
               : 'bg-white/95 border-slate-200 text-slate-900 shadow-slate-900/10'
           }`}
         >
-          <div className="grid grid-cols-6 items-center gap-0.5 p-1 sm:p-1.5">
+          <div className="grid grid-cols-6 lg:flex lg:items-center lg:justify-center items-center gap-0.5 lg:gap-1 p-1 sm:p-1.5">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -305,19 +279,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                   type="button"
                   onClick={() => setActiveTab(item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`cricket-tap min-h-[44px] py-1.5 px-0.5 md:px-1 rounded-xl flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 ${
+                  className={`cricket-tap relative min-h-[44px] py-1.5 px-0.5 md:px-1.5 lg:px-4 lg:py-2.5 rounded-xl flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 lg:gap-2 min-w-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 ${
                     isActive
-                      ? 'bg-cyan-500 text-slate-950 font-bold shadow-xs'
+                      ? 'bg-cyan-500 text-slate-950 font-bold shadow-md shadow-cyan-500/20'
                       : isDark
                       ? 'text-slate-300 hover:text-white hover:bg-slate-800/70'
                       : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100'
                   }`}
                 >
                   <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'cricket-nav-pop' : ''}`} />
-                  <span className="text-[10px] md:text-xs font-semibold tracking-tight md:tracking-normal leading-none truncate max-w-full">
+                  <span className="text-[10px] md:text-xs lg:text-sm font-semibold tracking-tight md:tracking-normal leading-none truncate max-w-full lg:overflow-visible">
                     <span className="md:hidden">{item.shortLabel}</span>
                     <span className="hidden md:inline">{item.label}</span>
                   </span>
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="cricket-nav-indicator hidden lg:block absolute bottom-1 left-3 right-3 h-0.5 rounded-full bg-slate-950/30"
+                    />
+                  )}
                 </button>
               );
             })}

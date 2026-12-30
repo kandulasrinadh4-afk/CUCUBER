@@ -7,7 +7,7 @@ interface NotificationItem {
   title: string;
   body: string;
   time: string;
-  type: 'wicket' | 'raindelay' | 'resume' | 'digest';
+  type: 'wicket' | 'raindelay' | 'resume' | 'digest' | 'dev-test' | 'system';
   matchId?: string;
   read: boolean;
 }
@@ -92,6 +92,9 @@ export const NotificationsDrawer: React.FC<NotificationsDrawerProps> = ({
                     {n.type === 'raindelay' && <AlertCircle className="w-3.5 h-3.5 text-amber-500" />}
                     {n.type === 'resume' && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />}
                     {n.type === 'digest' && <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />}
+                    {(n.type === 'dev-test' || n.type === 'system') && (
+                      <Bell className="w-3.5 h-3.5 text-cyan-500" />
+                    )}
                     {n.title}
                   </span>
                   <span className={`text-[10px] font-mono ${isDark ? 'text-slate-400' : 'text-slate-600 font-bold'}`}>{n.time}</span>

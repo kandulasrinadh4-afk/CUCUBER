@@ -17,6 +17,16 @@ import {
   removeSavedArticleForFirebaseUid,
   saveArticleForFirebaseUid,
 } from "./src/db/users.ts";
+import {
+  getActiveRawPushTokensForUser,
+  isValidFcmTokenFormat,
+  listPushTokensForUser,
+  registerPushTokenForUser,
+  removePushTokenByIdForUser,
+  removePushTokenByValueForUser,
+  removePushTokensByIdsForUser,
+} from "./src/db/pushTokens.ts";
+import { adminMessaging } from "./src/lib/firebase-admin.ts";
 
 dotenv.config();
 
@@ -279,6 +289,177 @@ app.delete("/api/bookmarks/:articleId", requireAuth, async (req: AuthRequest, re
     const message =
       error instanceof Error ? error.message : "Failed to remove saved article.";
     return res.status(500).json({ error: message });
+  }
+});
+
+// ==========================================
+// AUTHENTICATED PUSH DEVICE TOKEN ROUTES (FCM)
+// ==========================================
+
+app.get("/api/push/tokens", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const uid = req.user!.uid;
+    const devices = await listPushTokensForUser(uid);
+    return res.json({ devices });
+  } catch (error: unknown) {
+    console.error("[Push] Failed to list registered devices:", error instanceof Error ? error.message : "unknown_error");
+    return res.status(500).json({ error: "Failed to load registered notification devices." });
+  }
+});
+
+app.post("/api/push/tokens", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const uid = req.user!.uid;
+    const email = req.user!.email ?? "";
+    const displayName = typeof req.user!.name === "string" ? req.user!.name : null;
+
+    const rawToken = typeof req.body?.token === "string" ? req.body.token.trim() : "";
+    if (!isValidFcmTokenFormat(rawToken)) {
+      return res.status(400).json({ error: "A valid FCM device token is required." });
+    }
+
+    const device = await registerPushTokenForUser(uid, email, displayName, {
+      token: rawToken,
+      platform: typeof req.body?.platform === "string" ? req.body.platform : "web",
+      deviceLabel: typeof req.body?.deviceLabel === "string" ? req.body.deviceLabel : null,
+      userAgent: typeof req.headers["user-agent"] === "string" ? req.headers["user-agent"] : null,
+    });
+
+    return res.status(201).json({ device });
+  } catch (error: unknown) {
+    console.error("[Push] Failed to register device token:", error instanceof Error ? error.message : "unknown_error");
+    return res.status(500).json({ error: "Failed to register notification device." });
+  }
+});
+
+app.delete("/api/push/tokens", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const uid = req.user!.uid;
+    const rawToken = typeof req.body?.token === "string" ? req.body.token.trim() : "";
+    if (!isValidFcmTokenFormat(rawToken)) {
+      return res.status(400).json({ error: "A valid FCM device token is required." });
+    }
+
+    const result = await removePushTokenByValueForUser(uid, rawToken);
+    return res.json(result);
+  } catch (error: unknown) {
+    console.error("[Push] Failed to remove device token:", error instanceof Error ? error.message : "unknown_error");
+    return res.status(500).json({ error: "Failed to remove notification device." });
+  }
+});
+
+app.delete("/api/push/tokens/:id", requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const uid = req.user!.uid;
+    const tokenId = Number(req.params.id);
+    if (!Number.isInteger(tokenId) || tokenId <= 0) {
+      return res.status(400).json({ error: "Valid numeric device ID is required." });
+    }
+
+    const result = await removePushTokenByIdForUser(uid, tokenId);
+    if (!result.deleted) {
+      return res.status(404).json({ error: "Registered device not found." });
+    }
+    return res.json(result);
+  } catch (error: unknown) {
+    console.error("[Push] Failed to remove device by ID:", error instanceof Error ? error.message : "unknown_error");
+    return res.status(500).json({ error: "Failed to remove notification device." });
+  }
+});
+
+// Development-only test push endpoint (strictly disabled in production).
+app.post("/api/push/test", requireAuth, async (req: AuthRequest, res) => {
+  if (process.env.NODE_ENV === "production") {
+    return res.status(403).json({
+      error: "Development test notifications are disabled in production.",
+      code: "DEV_ONLY",
+    });
+  }
+
+  try {
+    const uid = req.user!.uid;
+    if (req.body?.pushEnabled === false) {
+      return res.status(400).json({
+        error: "Push Notifications preference is currently turned off.",
+        code: "PUSH_DISABLED_PREF",
+      });
+    }
+
+    const activeTokens = await getActiveRawPushTokensForUser(uid);
+    if (activeTokens.length === 0) {
+      return res.status(404).json({
+        error: "No registered devices found for this account.",
+        code: "NO_DEVICES",
+      });
+    }
+
+    const sentAt = new Date().toISOString();
+    const response = await adminMessaging.sendEachForMulticast({
+      tokens: activeTokens.map((entry) => entry.token),
+      data: {
+        title: "[DEV TEST] CUCUBER Push Check",
+        body: "Development test notification delivered via Firebase Cloud Messaging. Not a live cricket event.",
+        type: "dev-test",
+        isDevTest: "true",
+        url: "/?tab=alerts",
+        tag: "cucuber-dev-test",
+        renotify: "true",
+        sentAt,
+      },
+      webpush: {
+        headers: {
+          Urgency: "high",
+        },
+        fcmOptions: {
+          link: "/?tab=alerts",
+        },
+      },
+    });
+
+    const invalidTokenIds: number[] = [];
+    response.responses.forEach((resp, idx) => {
+      if (!resp.success && resp.error) {
+        const code = resp.error.code || "";
+        if (
+          code === "messaging/registration-token-not-registered" ||
+          code === "messaging/invalid-registration-token"
+        ) {
+          invalidTokenIds.push(activeTokens[idx].id);
+        }
+      }
+    });
+
+    let cleanedInvalidCount = 0;
+    if (invalidTokenIds.length > 0) {
+      cleanedInvalidCount = await removePushTokensByIdsForUser(uid, invalidTokenIds);
+    }
+
+    return res.json({
+      success: response.successCount > 0,
+      sentCount: response.successCount,
+      failureCount: response.failureCount,
+      cleanedInvalidCount,
+      isDevTest: true,
+      sentAt,
+    });
+  } catch (error: unknown) {
+    const errCode =
+      error && typeof error === "object" && "code" in error
+        ? String((error as { code?: unknown }).code || "")
+        : "";
+    const isAuthOrCredError =
+      errCode.includes("credential") ||
+      errCode.includes("authentication") ||
+      errCode.includes("permission") ||
+      errCode === "messaging/third-party-auth-error";
+
+    console.warn("[Push] Test notification failed:", errCode || "send_error");
+    return res.status(isAuthOrCredError ? 503 : 500).json({
+      error: isAuthOrCredError
+        ? "Server credentials do not currently have permission to send Firebase Cloud Messaging pushes."
+        : "Failed to dispatch development test notification.",
+      code: isAuthOrCredError ? "FCM_NOT_AUTHORIZED" : "FCM_SEND_FAILED",
+    });
   }
 });
 

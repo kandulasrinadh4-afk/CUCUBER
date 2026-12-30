@@ -15,6 +15,7 @@ import {
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
 import { ensureUserProfileExists, FirestoreProfileError } from './userService';
+import { cleanupCurrentDeviceTokenOnLogout } from './pushNotificationService';
 import { FirestoreUserProfile } from '../types';
 
 /**
@@ -319,6 +320,7 @@ export async function sendPasswordReset(email: string): Promise<void> {
  */
 export async function logOutUser(): Promise<void> {
   try {
+    await cleanupCurrentDeviceTokenOnLogout();
     await signOut(auth);
   } catch (error) {
     console.error('Sign out error:', error);

@@ -11,7 +11,7 @@ export const DEFAULT_USER: UserProfile = {
   avatar: defaultAvatarImg,
   favoriteTeams: [],
   favoritePlayers: [],
-  theme: 'dark',
+  theme: 'light',
   preferences: {
     preset: 'balanced',
     busyMode: false,

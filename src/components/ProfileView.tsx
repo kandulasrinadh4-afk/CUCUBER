@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   User,
   Shield,
@@ -19,15 +19,11 @@ import {
   Bell,
   Heart,
   ShieldCheck,
-  Radio,
-  Newspaper,
-  Cpu,
-  RefreshCw,
 } from 'lucide-react';
 import { auth } from '../lib/firebase';
 import { logOutUser } from '../services/authService';
 import { updateUserPreferences } from '../services/userService';
-import { fetchApiStatus, ApiConnectionStatus } from '../services/cricketDataService';
+import { saveThemePreference } from '../utils/theme';
 import { UserProfile, AuthScreenType } from '../types';
 import { CricketInteractionFeedback, CRICKET_TAP_CLASS } from './animations';
 
@@ -52,25 +48,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [showPass, setShowPass] = useState(false);
   const [passwordSuccess, setPasswordSuccess] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('English (US)');
-  const [apiStatus, setApiStatus] = useState<ApiConnectionStatus | null>(null);
-  const [loadingApiStatus, setLoadingApiStatus] = useState(false);
   const [followFeedback, setFollowFeedback] = useState<{ id: string; key: number } | null>(null);
-
-  useEffect(() => {
-    let isMounted = true;
-    const loadStatus = async () => {
-      setLoadingApiStatus(true);
-      const res = await fetchApiStatus();
-      if (isMounted && res) {
-        setApiStatus(res);
-      }
-      if (isMounted) setLoadingApiStatus(false);
-    };
-    loadStatus();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
 
   const currentUser = auth.currentUser;
   const isAuthenticated = !!currentUser;
@@ -85,6 +63,32 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       await logOutUser();
     } catch (err) {
       console.error('Logout error:', err);
+    }
+  };
+
+  const handleToggleTheme = async () => {
+    const prevTheme = user.theme === 'dark' ? 'dark' : 'light';
+    const nextTheme = prevTheme === 'dark' ? 'light' : 'dark';
+
+    setUser((prev) => ({
+      ...prev,
+      theme: nextTheme,
+    }));
+    saveThemePreference(nextTheme);
+
+    if (currentUser?.uid) {
+      try {
+        await updateUserPreferences(currentUser.uid, {
+          theme: nextTheme,
+        });
+      } catch (err) {
+        console.warn('Could not sync theme preference to Firestore:', err);
+        setUser((prev) => ({
+          ...prev,
+          theme: prevTheme,
+        }));
+        saveThemePreference(prevTheme);
+      }
     }
   };
 
@@ -310,12 +314,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
             </div>
             <button
-              onClick={() =>
-                setUser((prev) => ({
-                  ...prev,
-                  theme: prev.theme === 'dark' ? 'light' : 'dark',
-                }))
-              }
+              onClick={handleToggleTheme}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
                 isDark ? 'bg-slate-800 hover:bg-slate-700 text-cyan-400 border-slate-700' : 'bg-slate-200 hover:bg-slate-300 text-slate-900 border-slate-300'
               }`}
@@ -366,175 +365,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </div>
         </div>
       </div>
-
-      {/* SECTION: LIVE DATA FEEDS & API CONNECTIVITY */}
-      <div
-        className={`p-5 rounded-3xl border space-y-4 ${
-          isDark ? 'bg-[#091b2e] border-slate-800' : 'bg-white border-slate-200 shadow-xs'
-        }`}
-      >
-        <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-slate-800/60' : 'border-slate-200'}`}>
-          <div className="flex items-center gap-2">
-            <Radio className={`w-4 h-4 ${isDark ? 'text-cyan-400' : 'text-cyan-700'}`} />
-            <h3 className={`text-xs font-mono font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-700 font-extrabold'}`}>
-              Data Feeds & Live API Connectivity
-            </h3>
-          </div>
-          <button
-            onClick={async () => {
-              setLoadingApiStatus(true);
-              const res = await fetchApiStatus(true);
-              if (res) setApiStatus(res);
-              setLoadingApiStatus(false);
-            }}
-            disabled={loadingApiStatus}
-            className={`p-1.5 rounded-lg border text-xs font-mono flex items-center gap-1 transition-colors ${
-              isDark ? 'bg-slate-800 hover:bg-slate-700 text-cyan-400 border-slate-700' : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-300'
-            }`}
-            title="Verify live API connectivity status"
-          >
-            <RefreshCw className={`w-3 h-3 ${loadingApiStatus ? 'animate-spin' : ''}`} />
-            <span className="text-[10px] hidden sm:inline">Verify Live</span>
-          </button>
-        </div>
-
-        <div className="space-y-3">
-          {/* Sportmonks Primary Matches API Feed Status */}
-          <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl border ${isDark ? 'bg-slate-800/40 border-slate-700/50' : 'bg-slate-50 border-slate-200'}`}>
-            <div className="flex items-start gap-3">
-              <div className={`p-2 rounded-xl mt-0.5 ${isDark ? 'bg-cyan-500/10 text-cyan-400' : 'bg-cyan-100 text-cyan-800'}`}>
-                <Radio className="w-4 h-4" />
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h4 className="font-bold text-xs">Matches &amp; Scorecard API</h4>
-                  <span
-                    className={`px-2 py-0.5 text-[9px] font-mono font-bold rounded-full border ${
-                      apiStatus?.matchesApi.verified
-                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                        : apiStatus?.matchesApi.cooldownRemainingSeconds
-                        ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/30'
-                        : apiStatus?.matchesApi.primaryConfigured
-                        ? 'bg-red-500/20 text-red-500 border-red-500/30'
-                        : 'bg-slate-500/20 text-slate-600 dark:text-slate-400 border-slate-500/30'
-                    }`}
-                  >
-                    {apiStatus?.matchesApi.verified
-                      ? 'VERIFIED LIVE'
-                      : apiStatus?.matchesApi.cooldownRemainingSeconds
-                      ? `COOLDOWN (${apiStatus.matchesApi.cooldownRemainingSeconds}s)`
-                      : apiStatus?.matchesApi.primaryConfigured
-                      ? `AUTH ERROR (${apiStatus.matchesApi.verificationStatusCode || 'CHECK'})`
-                      : 'TOKEN NOT CONFIGURED'}
-                  </span>
-                </div>
-                <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-600 font-medium'}`}>
-                  Primary Provider: <span className="font-semibold">{apiStatus?.matchesApi.provider || 'Sportmonks Cricket API v2.0'}</span>
-                  {apiStatus?.matchesApi.checkedAt && (
-                    <span className="ml-2 text-[10px] opacity-75">
-                      • Checked {new Date(apiStatus.matchesApi.checkedAt).toLocaleTimeString()}
-                    </span>
-                  )}
-                </p>
-                {apiStatus?.matchesApi.verificationError && (
-                  <p className="text-[11px] text-amber-500 font-mono">
-                    {apiStatus.matchesApi.verificationError}
-                  </p>
-                )}
-                {apiStatus?.matchesApi.leagues && apiStatus.matchesApi.leagues.length > 0 && (
-                  <div className="flex flex-wrap gap-1 pt-1">
-                    {apiStatus.matchesApi.leagues.slice(0, 8).map((l) => (
-                      <span
-                        key={l.id}
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-mono border ${
-                          isDark
-                            ? 'bg-slate-900/70 text-cyan-300 border-slate-700'
-                            : 'bg-white text-slate-700 border-slate-300'
-                        }`}
-                      >
-                        {l.name}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-            <button
-              onClick={() => onNavigateTab('matches')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors shrink-0 ${
-                isDark ? 'bg-slate-800 hover:bg-slate-700 text-cyan-400 border-slate-700' : 'bg-slate-200 hover:bg-slate-300 text-slate-900 border-slate-300'
-              }`}
-            >
-              View Matches
-            </button>
-          </div>
-
-          {/* Secondary Cricket Provider Adapter Status */}
-          <div className={`flex items-center justify-between p-3.5 rounded-2xl border ${isDark ? 'bg-slate-800/40 border-slate-700/50' : 'bg-slate-50 border-slate-200'}`}>
-            <div className="flex items-center gap-3">
-              <div className={`p-2 rounded-xl ${isDark ? 'bg-cyan-500/10 text-cyan-400' : 'bg-cyan-100 text-cyan-800'}`}>
-                <Cpu className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h4 className="font-bold text-xs">Secondary Cricket Providers</h4>
-                  <span
-                    className={`px-2 py-0.5 text-[9px] font-mono font-bold rounded-full border ${
-                      apiStatus?.matchesApi.secondaryProviders?.some((p) => p.connected)
-                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                        : 'bg-slate-500/20 text-slate-600 dark:text-slate-400 border-slate-500/30'
-                    }`}
-                  >
-                    {apiStatus?.matchesApi.secondaryProviders?.some((p) => p.connected) ? 'FALLBACK ACTIVE' : 'OPTIONAL / UNCONFIGURED'}
-                  </span>
-                </div>
-                <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-600 font-medium'}`}>
-                  {apiStatus?.matchesApi.secondaryProviders?.length
-                    ? apiStatus.matchesApi.secondaryProviders
-                        .map((p) => `${p.name} (${p.connected ? 'Configured' : 'Off'})`)
-                        .join(', ')
-                    : 'Extensible adapter registry (activated when provider credentials exist)'}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* External Cricket News RSS Feed Status */}
-          <div className={`flex items-center justify-between p-3.5 rounded-2xl border ${isDark ? 'bg-slate-800/40 border-slate-700/50' : 'bg-slate-50 border-slate-200'}`}>
-            <div className="flex items-center gap-3">
-              <div className={`p-2 rounded-xl ${isDark ? 'bg-cyan-500/10 text-cyan-400' : 'bg-cyan-100 text-cyan-800'}`}>
-                <Newspaper className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h4 className="font-bold text-xs">Cricket News RSS Feeds</h4>
-                  <span
-                    className={`px-2 py-0.5 text-[9px] font-mono font-bold rounded-full border ${
-                      apiStatus?.newsApi.connected
-                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                        : 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/30'
-                    }`}
-                  >
-                    {apiStatus?.newsApi.connected ? 'RSS FEEDS ACTIVE' : 'UNAVAILABLE'}
-                  </span>
-                </div>
-                <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-600 font-medium'}`}>
-                  Sources: <span className="font-semibold">{apiStatus?.newsApi.provider || 'ESPNcricinfo, BBC Sport Cricket, Cricket Australia, The Guardian'}</span>
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={() => onNavigateTab('news')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
-                isDark ? 'bg-slate-800 hover:bg-slate-700 text-cyan-400 border-slate-700' : 'bg-slate-200 hover:bg-slate-300 text-slate-900 border-slate-300'
-              }`}
-            >
-              View News
-            </button>
-          </div>
-        </div>
-      </div>
-
 
       {/* SECTION 3: PRIVACY & SECURITY */}
       <div

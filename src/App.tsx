@@ -36,6 +36,12 @@ import {
   saveGuestMatchAlerts,
 } from './utils/matchAlertLifecycle';
 import { loadGuestGlobalAlerts } from './utils/guestGlobalAlerts';
+import { applyThemeToDocument, loadSavedTheme, saveThemePreference } from './utils/theme';
+import {
+  ForegroundPushMessage,
+  subscribeToForegroundPushMessages,
+  syncDeviceTokenIfPermitted,
+} from './services/pushNotificationService';
 import {
   APP_TAB_LABELS,
   AppHistoryState,
@@ -71,6 +77,7 @@ const INITIAL_HISTORY_STATE: AppHistoryState = createHistorySnapshot({
 export function App() {
   const [user, setUser] = useState<UserProfile>(() => ({
     ...DEFAULT_USER,
+    theme: loadSavedTheme(),
     matchAlerts: {},
   }));
   const [authUid, setAuthUid] = useState<string | null>(null);
@@ -544,13 +551,16 @@ export function App() {
                   ? 'essential'
                   : 'balanced';
 
+              const resolvedTheme = profile.preferences?.theme === 'dark' ? 'dark' : 'light';
+              saveThemePreference(resolvedTheme);
+
               setUser({
                 name: profile.displayName || firebaseUser.displayName || 'Cricket Fan',
                 email: profile.email || firebaseUser.email || '',
                 avatar: profile.photoURL || firebaseUser.photoURL || DEFAULT_USER.avatar,
                 favoriteTeams: profile.preferences?.followedTeams || [],
                 favoritePlayers: profile.preferences?.followedPlayers || [],
-                theme: profile.preferences?.theme || 'dark',
+                theme: resolvedTheme,
                 onboardingCompleted: profile.onboardingCompleted,
                 masterclassProgress: profile.masterclassProgress || DEFAULT_USER.masterclassProgress,
                 matchAlerts: persistedMatchAlerts,
@@ -607,6 +617,7 @@ export function App() {
         setAuthUid(null);
         setUser({
           ...DEFAULT_USER,
+          theme: loadSavedTheme(),
           preferences: guestGlobalPrefs,
           matchAlerts: guestAlerts,
         });
@@ -778,19 +789,62 @@ export function App() {
       title: string;
       body: string;
       time: string;
-      type: 'wicket' | 'raindelay' | 'resume' | 'digest';
+      type: 'wicket' | 'raindelay' | 'resume' | 'digest' | 'dev-test' | 'system';
       matchId?: string;
       read: boolean;
     }[]
   >([]);
+  const [foregroundToast, setForegroundToast] = useState<ForegroundPushMessage | null>(null);
+
+  const pushEnabledPref = user.preferences?.pushEnabled ?? true;
+
+  useEffect(() => {
+    if (!authUid || alertsLoading || !pushEnabledPref) return;
+    let active = true;
+    let unsubscribe: (() => void) | null = null;
+
+    syncDeviceTokenIfPermitted(pushEnabledPref).catch(() => {});
+
+    subscribeToForegroundPushMessages((message) => {
+      if (!active) return;
+      setNotifications((prev) => [
+        {
+          id: message.id,
+          title: message.title,
+          body: message.body,
+          time: message.receivedAt,
+          type: message.type,
+          matchId: message.matchId,
+          read: false,
+        },
+        ...prev.slice(0, 49),
+      ]);
+      setForegroundToast(message);
+    }).then((unsub) => {
+      if (active) {
+        unsubscribe = unsub;
+      } else {
+        unsub();
+      }
+    });
+
+    return () => {
+      active = false;
+      if (unsubscribe) unsubscribe();
+    };
+  }, [authUid, alertsLoading, pushEnabledPref]);
+
+  useEffect(() => {
+    if (!foregroundToast) return;
+    const timer = window.setTimeout(() => setForegroundToast(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [foregroundToast]);
 
   const isDark = user.theme === 'dark';
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle('dark', isDark);
-    root.style.colorScheme = isDark ? 'dark' : 'light';
-  }, [isDark]);
+    applyThemeToDocument(user.theme);
+  }, [user.theme]);
 
   const unreadNotifCount = notifications.filter((n) => !n.read).length;
 
@@ -829,7 +883,7 @@ export function App() {
         isDark ? 'bg-[#051424] text-slate-100' : 'bg-[#f8fafc] text-slate-900'
       }`}
     >
-      {/* Top Navbar & Bottom Mobile Nav */}
+      {/* Top Utility Header & Floating Bottom Primary Nav */}
       <Navbar
         activeTab={activeTab}
         setActiveTab={navigateToTab}
@@ -841,7 +895,7 @@ export function App() {
       />
 
       {/* Main View Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-24 lg:pb-12">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-28">
         <div
           key={selectedMatch ? `match-${selectedMatch.id}` : activeTab}
           className="cricket-view-enter"
@@ -986,6 +1040,30 @@ export function App() {
           navigateToTab('home');
         }}
       />
+      {/* Foreground FCM Message Toast (real incoming messages only) */}
+      {foregroundToast && (
+        <div
+          role="status"
+          className={`fixed top-20 right-4 z-50 max-w-sm p-4 rounded-2xl border shadow-2xl space-y-1 cursor-pointer ${
+            isDark
+              ? 'bg-[#091b2e] border-cyan-500/40 text-white'
+              : 'bg-white border-cyan-300 text-slate-900'
+          }`}
+          onClick={() => {
+            setForegroundToast(null);
+            handleOpenNotifications();
+          }}
+        >
+          <p className={`text-xs font-extrabold ${isDark ? 'text-cyan-300' : 'text-cyan-800'}`}>
+            {foregroundToast.title}
+          </p>
+          {foregroundToast.body && (
+            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+              {foregroundToast.body}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -162,7 +162,7 @@ export const DEFAULT_MASTERCLASS_PROGRESS: MasterclassProgress = {
 };
 
 export const DEFAULT_USER_PREFERENCES: FirestoreUserPreferences = {
-  theme: 'dark',
+  theme: 'light',
   language: 'en',
   defaultAlertPreset: 'balanced',
   busyModeEnabled: false,
